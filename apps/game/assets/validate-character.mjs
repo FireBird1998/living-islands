@@ -13,7 +13,13 @@ const sorted = (items) => items.slice().sort();
 export function validateExplorer() {
   return validateCharacter(name, clips, ["Pack", "Emblem"], measureExplorer);
 }
-export async function validateCharacter(name, clips, sockets, measure) {
+export async function validateCharacter(
+  name,
+  clips,
+  sockets,
+  measure,
+  origin = "ground-centre",
+) {
   const catalogue = JSON.parse(await readFile(new URL(`${name}.json`, files)));
   const binary = await readFile(new URL(`${name}.glb`, files));
 
@@ -26,7 +32,7 @@ export async function validateCharacter(name, clips, sockets, measure) {
   assert.ok(["local-review-only", "CC-BY-4.0"].includes(catalogue.clearance));
   assert.deepEqual(
     [catalogue.units, catalogue.up, catalogue.front, catalogue.origin],
-    ["metres", "Y", "+Z", "ground-centre"],
+    ["metres", "Y", "+Z", origin],
   );
   assert.deepEqual(catalogue.dependencies, []);
   assert.deepEqual(sorted(catalogue.clips), sorted(clips));

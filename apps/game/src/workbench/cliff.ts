@@ -7,6 +7,7 @@ import { createCliff } from "../rendering/cliff";
 import { createExplorer } from "../rendering/explorer";
 import { loadGrove } from "../rendering/grove";
 import { mountViewport } from "../rendering/viewport";
+import { loadVisitor } from "../rendering/visitor";
 import { cliffLayout } from "../simulation/cliff-layout";
 import { activateFirstLight } from "../world/first-light";
 import { settings } from "./settings";
@@ -35,14 +36,22 @@ async function start() {
   await physicsReady;
   if (retired) return;
   const grove = query.has("blockout") ? undefined : await loadGrove();
+  const visitor = grove
+    ? await loadVisitor(scene).catch((error) => {
+        grove.dispose();
+        throw error;
+      })
+    : undefined;
   const explorer = await new GLTFLoader()
     .loadAsync(model)
     .then(createExplorer)
     .catch((error) => {
+      visitor?.dispose();
       grove?.dispose();
       throw error;
     });
   if (retired) {
+    visitor?.dispose();
     grove?.dispose();
     explorer.dispose();
     return;
@@ -55,10 +64,19 @@ async function start() {
     : undefined;
   const view = mountViewport(
     host,
-    () => createCliff(scene, layout, query.has("scale"), grove, detail, detail),
+    () =>
+      createCliff(
+        scene,
+        layout,
+        !visitor && query.has("scale"),
+        grove,
+        detail,
+        detail,
+      ),
     () => fail("Graphics lost. Reload to restart."),
   );
   if (!view) {
+    visitor?.dispose();
     grove?.dispose();
     explorer.dispose();
     return fail("This scene needs WebGL 2.");
@@ -67,7 +85,15 @@ async function start() {
     "aria-label",
     "First Light cliff, mill and crossing",
   );
-  const leave = startCourse(view, scene, pause, layout, settings(), explorer);
+  const leave = startCourse(
+    view,
+    scene,
+    pause,
+    layout,
+    settings(),
+    explorer,
+    visitor,
+  );
   message.textContent = layout.blocked ? "Blocked crossing" : "First Light";
   pause.hidden = false;
   dispose = () => {

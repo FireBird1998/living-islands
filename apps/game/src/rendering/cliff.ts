@@ -583,9 +583,9 @@ export function createCliff(
     for (let i = 0; i < 22; i++) {
       const angle = i * 2.4;
       const radius = 57 + random() * 34;
-      const x = i === 0 ? 0 : Math.sin(angle) * radius;
-      const z = i === 0 ? -80 : -19 - Math.cos(angle) * radius;
-      if (i > 0 && Math.abs(x) < 18 && z < -40) continue;
+      const x = i === 0 ? -7 : Math.sin(angle) * radius;
+      const z = i === 0 ? -90 : -19 - Math.cos(angle) * radius;
+      if (i > 0 && x > -22 && x < 56 && z < -44) continue;
       const size = i === 0 ? 18 : 3 + random() * 9;
       const y = i === 0 ? 0.35 : random() * 10 - 7;
       place(stone, 0x535373, x, y - size * 0.43, z, size, size, size * 0.9);
@@ -765,6 +765,7 @@ export function createCliff(
   }
   return {
     scene,
+    wake: air.wake.value,
     environment(seconds: number, reduced: boolean, x: number, z: number) {
       meadow?.update(seconds, reduced, x, z);
       air.seconds.value = reduced ? 0 : seconds;
