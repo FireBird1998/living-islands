@@ -259,6 +259,8 @@ export function startCourse(
     if (import.meta.env.DEV && panel?.inspect)
       panel.inspect(now, {
         ...current,
+        yaw: motion.yaw,
+        cue: passage?.cue,
         sessionId: session.session.id,
         tick: session.tick,
         revision: session.session.revision,

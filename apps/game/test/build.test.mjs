@@ -17,7 +17,7 @@ test("the production page references a bundled entry and local styles", async ()
     if (file.type === "chunk")
       assert.doesNotMatch(
         file.code,
-        /Live inspector|#inspector|Developer workbench|Restored grove|Dense woodland|Blocked crossing/,
+        /Automated explorer|Live inspector|#inspector|Developer workbench|Restored grove|Dense woodland|Blocked crossing/,
       );
   }
   assert.ok(page.source.includes(`src="/${entry.fileName}"`));

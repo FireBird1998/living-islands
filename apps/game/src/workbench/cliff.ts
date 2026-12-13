@@ -36,6 +36,8 @@ const pause = document.querySelector("button") as HTMLButtonElement;
 let retired = false;
 let dispose: (() => void) | undefined;
 function fail(text: string) {
+  tools?.dispose();
+  tools = undefined;
   dispose?.();
   message.textContent = text;
   pause.hidden = true;
@@ -104,7 +106,10 @@ async function start(active: ActiveFixture<FirstLight>) {
     "First Light cliff, mill and crossing",
   );
   const panel = settings();
-  panel.inspect = tools?.connect(layout, detail ?? "blockout", started);
+  panel.inspect = tools?.connect(layout, detail ?? "blockout", started, () => {
+    view.drawInitialFrame();
+    return view.canvas.toDataURL();
+  });
   const leave = startCourse(
     view,
     scene,
