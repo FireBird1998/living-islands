@@ -1,7 +1,7 @@
 import { type ControlPanel, newProfile, rebind } from "../play/profile";
 import { fieldJournal } from "./journal";
 
-export function settings(): ControlPanel {
+export function settings(detail?: "low" | "high"): ControlPanel {
   const panel = document.createElement("dialog");
   panel.setAttribute("aria-labelledby", "controls-title");
   panel.innerHTML =
@@ -11,6 +11,7 @@ export function settings(): ControlPanel {
   const resume = panel.querySelector("button") as HTMLButtonElement;
   function defaults() {
     const p = newProfile();
+    p.detail = detail;
     Object.assign(p.keys, { observe: "KeyE", journal: "KeyJ" });
     Object.assign(p.buttons, { observe: 2, journal: 8 });
     return p;
@@ -151,6 +152,14 @@ export function settings(): ControlPanel {
       },
     );
   }
+  if (detail)
+    add(
+      panel,
+      () => `Scene detail · ${profile.detail}`,
+      () => {
+        profile.detail = profile.detail === "high" ? "low" : "high";
+      },
+    );
   panel.addEventListener("cancel", (e) => e.preventDefault());
   panel.addEventListener("pointerdown", () => {
     if (capture) cancel();

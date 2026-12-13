@@ -12,7 +12,7 @@ Those questions guide the first island's design.
 
 An early local prototype used [Three.js](https://threejs.org/) to render the island and [OpenUI](https://github.com/thesysdev/openui) to describe the quest locations and display progress. The player could explore with a fox companion, collect three sun crystals and awaken the tree.
 
-The [contributor build](CONTRIBUTING.md#run-the-contributor-build) opens a small 3D training ground in Classic mode. Select **Explore** to [move, jump and try the return pad](CONTRIBUTING.md#explore-the-training-ground). You can also [test the WebGL 2 viewport](CONTRIBUTING.md#check-the-classic-viewport), restart the scene and recover from a graphics interruption. Try the [First Light explorer](apps/game/assets/README.md#first-light-explorer) in the development viewer and on the cliff route.
+The [contributor build](CONTRIBUTING.md#run-the-contributor-build) opens a small 3D training ground in Classic mode. Select **Explore** to [move, jump and try the return pad](CONTRIBUTING.md#explore-the-training-ground). You can also [test the WebGL 2 viewport](CONTRIBUTING.md#check-the-classic-viewport), restart the scene and recover from a graphics interruption. Play [First Light](CONTRIBUTING.md#play-first-light) locally at `/cliff.html?seed=42` to walk with Lumi, record a discovery and visit the outlook. Try the [First Light explorer](apps/game/assets/README.md#first-light-explorer) in the development viewer and on the cliff route.
 
 ## Get involved
 

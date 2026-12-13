@@ -121,6 +121,7 @@ export function plantMeadow(
   };
   const ground = new MeshLambertMaterial({ vertexColors: true });
   const geometries: BufferGeometry[] = [];
+  const instances: InstancedMesh[] = [];
   const patches = [...plan.patches(detail)];
   const pose = new Object3D();
   for (const bloom of [false, true]) {
@@ -128,6 +129,7 @@ export function plantMeadow(
     const geometry = tuft(bloom);
     geometries.push(geometry);
     const mesh = new InstancedMesh(geometry, grass, items.length);
+    instances.push(mesh);
     mesh.name = bloom ? "MeadowFlowers" : "MeadowGrass";
     mesh.receiveShadow = true;
     const shade = new Color(0x328357),
@@ -193,6 +195,7 @@ export function plantMeadow(
       walker.value.set(x, z);
     },
     dispose() {
+      for (const mesh of instances) mesh.dispose();
       for (const g of geometries) g.dispose();
       grass.dispose();
       ground.dispose();

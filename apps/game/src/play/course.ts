@@ -1,5 +1,6 @@
 import { Box3, MathUtils, Raycaster, Vector3 } from "three";
 import type { Footprint, trailSound } from "../audio/trail";
+import type { createLumi } from "../rendering/lumi";
 import type { mountViewport } from "../rendering/viewport";
 import type { loadVisitor } from "../rendering/visitor";
 import { makeWalker } from "../rendering/walker";
@@ -39,6 +40,7 @@ export function startCourse(
   walker: Walker = makeWalker(),
   visitor?: Awaited<ReturnType<typeof loadVisitor>>,
   sound?: ReturnType<typeof trailSound>,
+  lumi?: ReturnType<typeof createLumi>,
 ) {
   const { canvas, scene, camera, cameraMount } = view;
   const motion = createMotion(scenario, cliff?.solids);
@@ -51,6 +53,10 @@ export function startCourse(
   const wheel = scene.getObjectByName("Waterwheel");
   const proxy = scene.getObjectByName("Companion");
   const foxHead = proxy?.getObjectByName("CompanionHead");
+  if (lumi) {
+    if (proxy) proxy.visible = false;
+    scene.add(lumi.root);
+  }
   const site = cliff
     ? observationSite(cliff.source, cliff, motion.pose)
     : undefined;
@@ -125,13 +131,23 @@ export function startCourse(
     lastReturn = 0;
   function draw(alpha: number, p: Pose, dt = 1 / 60) {
     const reduced = panel?.profile.reduced ?? false;
+    if (panel?.profile.detail) view.setDetail?.(panel.profile.detail);
     const reset = lastReturn !== p.returns;
     lastReturn = p.returns;
     if (panel && camera.fov !== panel.profile.fov) {
       camera.fov = panel.profile.fov;
       camera.updateProjectionMatrix();
     }
-    if (fox && lastFox && proxy && foxHead) {
+    if (fox && lastFox && lumi)
+      lumi.show(
+        lastFox,
+        fox,
+        alpha,
+        dt,
+        !!passage && passage.elapsed < 225,
+        reduced,
+      );
+    else if (fox && lastFox && proxy && foxHead) {
       const { lerp, damp } = MathUtils;
       const step = lerp(lastFox.travelled, fox.travelled, alpha);
       const bob =
@@ -269,6 +285,7 @@ export function startCourse(
         companion: fox,
         paused: controls.paused,
         droppedTicks,
+        quality: panel.profile.detail,
         ...view.measure(),
       });
     if (capture)
@@ -285,7 +302,10 @@ export function startCourse(
               wheel: wheel?.rotation.x,
               passage,
               sound: sound?.trace(),
-              headPitch: foxHead?.rotation.x,
+              headPitch: lumi?.pitch ?? foxHead?.rotation.x,
+              lumiClip: lumi?.clip,
+              quality: panel?.profile.detail,
+              contact: walker.contact,
               visitor: visitor?.root.visible
                 ? visitor.root.position.toArray()
                 : undefined,
@@ -309,6 +329,7 @@ export function startCourse(
     session.dispose();
     motion.dispose();
     visitor?.dispose();
+    lumi?.dispose();
     sound?.dispose();
     walker.dispose();
   };

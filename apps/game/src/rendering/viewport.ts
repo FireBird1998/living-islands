@@ -6,6 +6,7 @@ export function mountViewport(
   createStage: () => {
     scene: Scene;
     wake?: Vector3;
+    setDetail?: (detail: "low" | "high") => void;
     dispose: () => void;
     environment?: (
       seconds: number,
@@ -82,6 +83,7 @@ export function mountViewport(
     canvas,
     scene: stage.scene,
     wake: stage.wake,
+    setDetail: stage.setDetail,
     environment: stage.environment,
     drawInitialFrame() {
       renderer.render(stage.scene, camera);

@@ -11,6 +11,7 @@ import { explorerPanel } from "./explorer-panel.ts";
 import "./inspector.css";
 
 export interface Readout {
+  quality?: string;
   sessionId: string;
   tick: number;
   revision: number;
@@ -198,7 +199,7 @@ export function inspector(
         const pos = (x: number, z: number) =>
           `${x.toFixed(2)} / ${z.toFixed(2)}`;
         get("identity").textContent =
-          `${document.body.dataset.build}  ·  ${quality}  ·  ${frame.sessionId.slice(-8)}`;
+          `${document.body.dataset.build}  ·  ${frame.quality ?? quality}  ·  ${frame.sessionId.slice(-8)}`;
         get("status").textContent = [
           `Tick ${frame.tick}   ·   Revision ${frame.revision}${frame.paused ? "   ·   Paused" : ""}`,
           `Explorer  ${pos(frame.x, frame.z)}`,

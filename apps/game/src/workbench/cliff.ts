@@ -1,5 +1,6 @@
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import model from "../../assets/explorer.glb?url";
+import lumiModel from "../../assets/lumi.glb?url";
 import { trailSound } from "../audio/trail";
 import base from "../fixtures/first-light.openui?raw";
 import dense from "../fixtures/first-light-dense.openui?raw";
@@ -7,6 +8,7 @@ import { physicsReady, startCourse } from "../play/course";
 import { createCliff } from "../rendering/cliff";
 import { createExplorer } from "../rendering/explorer";
 import { loadGrove } from "../rendering/grove";
+import { createLumi } from "../rendering/lumi";
 import { mountViewport } from "../rendering/viewport";
 import { loadVisitor } from "../rendering/visitor";
 import { cliffLayout } from "../simulation/cliff-layout";
@@ -70,7 +72,19 @@ async function start(active: ActiveFixture<FirstLight>) {
       grove?.dispose();
       throw error;
     });
+  const lumi = grove
+    ? await new GLTFLoader()
+        .loadAsync(lumiModel)
+        .then(createLumi)
+        .catch((error) => {
+          visitor?.dispose();
+          grove.dispose();
+          explorer.dispose();
+          throw error;
+        })
+    : undefined;
   if (retired) {
+    lumi?.dispose();
     visitor?.dispose();
     grove?.dispose();
     explorer.dispose();
@@ -96,6 +110,7 @@ async function start(active: ActiveFixture<FirstLight>) {
     () => fail("Graphics lost. Reload to restart."),
   );
   if (!view) {
+    lumi?.dispose();
     visitor?.dispose();
     grove?.dispose();
     explorer.dispose();
@@ -105,7 +120,7 @@ async function start(active: ActiveFixture<FirstLight>) {
     "aria-label",
     "First Light cliff, mill and crossing",
   );
-  const panel = settings();
+  const panel = settings(detail);
   panel.inspect = tools?.connect(layout, detail ?? "blockout", started, () => {
     view.drawInitialFrame();
     return view.canvas.toDataURL();
@@ -119,6 +134,7 @@ async function start(active: ActiveFixture<FirstLight>) {
     explorer,
     visitor,
     trailSound(layout, panel.profile),
+    lumi,
   );
   message.textContent = layout.blocked ? "Blocked crossing" : "First Light";
   pause.hidden = false;

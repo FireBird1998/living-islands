@@ -105,8 +105,8 @@ export function routePlanner(layout: CliffLayout) {
   }
   let path: Point[] = [],
     destination: Point | undefined;
-  return (start: Point, end: Point) => {
-    if (!destination || distance(end, destination) > 0.5) {
+  return (start: Point, end: Point, tolerance = 0.5) => {
+    if (!destination || distance(end, destination) > tolerance) {
       destination = { ...end };
       path = find(start, destination);
     }
