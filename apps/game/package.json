@@ -11,6 +11,7 @@
     "test:browser": "node browser/viewport.mjs"
   },
   "devDependencies": {
+    "@guidepup/virtual-screen-reader": "0.33.0",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@types/three": "0.187.0",

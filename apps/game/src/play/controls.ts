@@ -18,10 +18,19 @@ export function bindControls(
   let pad = { x: 0, y: 0, look: 0, jump: false, run: false };
   const inactive = () => document.hidden || !document.hasFocus();
   const journal = panel?.journal;
+  let queuedObservation = false,
+    readAfterStep = false;
+  function readJournal() {
+    // Opening the book clears held input. Let a preceding Observe reach
+    // the simulation and recheck its sightline before showing the page.
+    if (queuedObservation) readAfterStep = true;
+    else pause(true, true);
+  }
   function pause(next: boolean, read = false) {
     if (next === paused || (!next && inactive())) return;
     paused = next;
     if (next) {
+      queuedObservation = readAfterStep = false;
       session.pause();
       clear();
       neutralRequired = true;
@@ -74,7 +83,12 @@ export function bindControls(
     if (panel && paused) return;
     if (action === "journal") {
       event.preventDefault();
-      if (down && !event.repeat) pause(true, true);
+      if (down && !event.repeat) readJournal();
+      return;
+    }
+    if (action === "observe") {
+      event.preventDefault();
+      if (down && !event.repeat) observe("keyboard");
       return;
     }
     if (action === "pause") {
@@ -92,15 +106,17 @@ export function bindControls(
         value: down ? 1 : 0,
       });
   }
-  function observe(source: "pointer" | "gamepad") {
-    session.queue({ action: "observe", source, phase: "press", value: 1 });
+  function observe(source: "pointer" | "gamepad" | "keyboard") {
+    queuedObservation = session.queue({
+      action: "observe",
+      source,
+      phase: "press",
+      value: 1,
+    });
     session.queue({ action: "observe", source, phase: "release", value: 0 });
   }
   journal?.update(session);
-  journal?.connect(
-    () => pause(true, true),
-    () => observe("pointer"),
-  );
+  journal?.connect(readJournal, () => observe("pointer"));
   canvas.tabIndex = 0;
   canvas.focus({ preventScroll: true });
   button.addEventListener("click", () => pause(!paused), { signal });
@@ -161,8 +177,14 @@ export function bindControls(
       return;
     }
     if (journal?.pad(pressed) || panel?.pad(pressed)) return;
+    if (
+      journal &&
+      !neutralRequired &&
+      pressed.includes(profile.buttons.observe)
+    )
+      observe("gamepad");
     if (journal && pressed.includes(profile.buttons.journal)) {
-      pause(true, true);
+      readJournal();
       return;
     }
     if (pressed.includes(profile.buttons.pause)) pause(!paused);
@@ -181,8 +203,7 @@ export function bindControls(
       );
       return;
     }
-    if (journal && pressed.includes(profile.buttons.observe))
-      observe("gamepad");
+
     for (const action of ["x", "y", "look"] as const) {
       if (next[action] !== pad[action])
         session.queue({
@@ -210,6 +231,10 @@ export function bindControls(
   }
   return {
     poll,
+    afterStep() {
+      queuedObservation = false;
+      if (readAfterStep) pause(true, true);
+    },
     get paused() {
       return paused;
     },

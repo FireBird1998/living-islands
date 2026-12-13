@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { cpus, platform, release } from "node:os";
 import { chromium } from "playwright";
 import { createServer } from "vite";
@@ -78,7 +78,13 @@ try {
     await (await p.request.get(`${base}workbench.html`)).text()
   ).match(/id="build">([a-f0-9]{12})</)?.[1];
   assert.ok(id);
+  const reader = await readFile(
+    new URL(import.meta.resolve("@guidepup/virtual-screen-reader/browser.js")),
+    "utf8",
+  );
   async function open(state, controller) {
+    const before = await read();
+    if (state !== "empty") assert.ok(Math.abs(before.yaw) > 0.04);
     if (controller) await pad(8);
     else await p.keyboard.press("j");
     await dialog.locator(`[data-state="${state}"]`).waitFor();
@@ -107,7 +113,36 @@ try {
     const pose = await read();
     await p.waitForTimeout(830);
     assert.deepEqual(await read(), pose);
-    trace.push({ state, pose, reading });
+    const spoken = await dialog.evaluate(async (container, source) => {
+      const url = URL.createObjectURL(
+        new Blob([source], { type: "text/javascript" }),
+      );
+      try {
+        const { virtual } = await import(url);
+        await virtual.start({ container });
+        try {
+          for (let i = 0; i < 48; i++) {
+            if (
+              (await virtual.lastSpokenPhrase()).includes("Back to the trail")
+            )
+              break;
+            await virtual.next();
+          }
+          return await virtual.spokenPhraseLog();
+        } finally {
+          await virtual.stop();
+        }
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }, reader);
+    console.log(spoken.join(" / "));
+    assert.match(
+      spoken.join(" "),
+      state === "empty"
+        ? /first sighting.*Back to the trail/i
+        : /Meadow butterfly.*golden wings.*Back to the trail/i,
+    );
     if (state !== "empty") {
       assert.equal(
         await dialog.getByRole("heading", { name: "Meadow butterfly" }).count(),
@@ -128,9 +163,13 @@ try {
     await p.waitForTimeout(180);
     const after = await read();
     assert.ok(
-      Math.hypot(pose.x - after.x, pose.z - after.z) < 0.003 &&
-        pose.yaw === after.yaw,
+      Math.hypot(before.x - after.x, before.z - after.z, before.y - after.y) <
+        0.003 &&
+        before.yaw === pose.yaw &&
+        before.yaw === after.yaw &&
+        before.heading === after.heading,
     );
+    trace.push({ state, controller, before, pose, after, reading, spoken });
   }
   for (const controller of [false, true]) {
     await p.goto(
@@ -167,6 +206,21 @@ try {
     if (controller) await pad(2);
     else await p.keyboard.press("e");
     await frame();
+    if (controller)
+      await p.evaluate(() => {
+        window.pad.axes[2] = -0.7;
+      });
+    else await p.keyboard.down("ArrowLeft");
+    await p.waitForFunction(
+      () =>
+        JSON.parse(document.querySelector("canvas").dataset.pose).yaw > 0.22,
+    );
+    if (controller)
+      await p.evaluate(() => {
+        window.pad.axes[2] = 0;
+      });
+    else await p.keyboard.up("ArrowLeft");
+    await frame();
     await open(controller ? "missing" : "new", controller);
     await open(controller ? "missing" : "known", controller);
     await open(controller ? "missing" : "known", controller);
@@ -195,6 +249,29 @@ try {
       await p.setViewportSize(viewport);
     }
   }
+  // Force both edges through the same task, before the next simulation tick.
+  await p.goto(`${base}cliff.html?trace&seed=42`);
+  await canvas.waitFor();
+  await p.evaluate(() => {
+    window.pad.axes = [-0.36, -1, 0, 0];
+  });
+  await until("sighting", "visible");
+  await p.evaluate(() => {
+    window.pad.axes = [0, 0, 0, 0];
+    for (const code of ["KeyE", "KeyJ"])
+      for (const type of ["keydown", "keyup"])
+        window.dispatchEvent(
+          new KeyboardEvent(type, { code, cancelable: true }),
+        );
+  });
+  await dialog.locator("article").waitFor();
+  assert.equal(
+    await dialog.locator("article").getAttribute("data-state"),
+    "new",
+  );
+  await p.keyboard.press("Escape");
+  await until("paused", false);
+  assert.equal((await read()).discoveries, 1);
   assert.deepEqual(failures, []);
   const report = {
     build: id,

@@ -92,6 +92,7 @@ export function startCourse(
       });
     }
     if (previous.returns !== current.returns) previous = current;
+    controls.afterStep();
   }
 
   const target = new Vector3(),
