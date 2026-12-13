@@ -74,6 +74,9 @@ function refresh() {
   walk.style.display =
     valid && scene?.id === "first-light" ? "inline-block" : "none";
   walk.href = `/cliff.html?seed=${seed.valueAsNumber}${index === 1 ? "&dense" : ""}`;
+  const inspect = element<HTMLAnchorElement>("inspect");
+  inspect.style.display = walk.style.display;
+  inspect.href = `${walk.href}&inspect`;
   const svg = element<SVGSVGElement>("map");
   if (valid && scene)
     drawMap(svg, scene, session?.scenario.seed ?? seed.valueAsNumber);
