@@ -60,16 +60,19 @@ export function startCourse(
     );
     for (const mesh of hidden) mesh.visible = false;
   }
+  let droppedTicks = 0;
   draw(1, current);
   view.setFrame((now) => {
     controls.poll();
-    const { alpha } = session.frame(now, step);
+    const { alpha, dropped } = session.frame(now, step);
+    droppedTicks += dropped;
     if (!controls.paused) draw(alpha, current);
     if (capture)
       canvas.dataset.pose = JSON.stringify({
         ...current,
         yaw: motion.yaw,
         tick: session.tick,
+        droppedTicks,
         paused: controls.paused,
       });
   });

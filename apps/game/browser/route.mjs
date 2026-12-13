@@ -69,7 +69,11 @@ try {
   await page.addInitScript(() => {
     window.pad = null;
     Object.defineProperty(navigator, "getGamepads", {
-      value: () => [window.pad],
+      value: () => {
+        if (window.denyPad)
+          throw new DOMException("Gamepads disabled", "SecurityError");
+        return [window.pad];
+      },
     });
   });
   await page.goto(`${server.resolvedUrls.local[0]}?trace`);
@@ -171,12 +175,50 @@ try {
   await setPad(null);
   await until("Disconnect", (p) => p.tick > neutral.tick + 22);
   await still();
+  const stopped = await read();
+  await setPad(-1);
+  await until("Pad reconnected", (p) => p.x < stopped.x - 0.2);
+  await page.evaluate(() => {
+    window.denyPad = true;
+  });
+  await until("Permission denied", (p) => p.tick > stopped.tick + 14);
+  await still();
+  const denied = await read();
+  await keys.down("s");
+  await until("Keyboard fallback", (p) => p.z > denied.z + 0.35);
+  await keys.up("s");
+  await still();
   await shot("end");
   await page.getByRole("button", { name: "Restart scene" }).click();
   await enter.waitFor();
+  await page.evaluate(() => {
+    window.denyPad = false;
+    window.pad = null;
+    Object.defineProperty(document, "hidden", {
+      value: true,
+      configurable: true,
+    });
+    Object.defineProperty(document, "hasFocus", {
+      value: () => false,
+      configurable: true,
+    });
+  });
   await enter.click();
   await page.locator("canvas[data-pose]").waitFor();
-  const reset = await until("Reset", (p) => p.tick >= 5);
+  const reset = await until("Reset", (p) => p.paused);
+  assert.equal(reset.tick, 0);
+  await page.evaluate(() => {
+    delete document.hidden;
+  });
+  await setPad(0, false, true);
+  await page.waitForTimeout(400);
+  assert.equal((await read()).tick, 0);
+  await page.evaluate(() => {
+    delete document.hasFocus;
+  });
+  await setPad(null);
+  await keys.press("Escape");
+  await until("Focused resume", (p) => p.tick >= 5);
   assert.ok(
     Math.hypot(reset.x, reset.y, reset.z) < 0.04 && reset.returns === 0,
   );

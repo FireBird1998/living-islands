@@ -26,8 +26,9 @@ export function bindControls(
     neutralRequired = false,
     menuHeld = false;
   let pad = { x: 0, y: 0, look: 0, jump: false };
+  const inactive = () => document.hidden || !document.hasFocus();
   function pause(next: boolean) {
-    if (next === paused || (!next && document.hidden)) return;
+    if (next === paused || (!next && inactive())) return;
     paused = next;
     if (next) {
       session.pause();
@@ -93,10 +94,20 @@ export function bindControls(
     },
     { signal },
   );
+  if (inactive()) pause(true);
+  function readPad() {
+    try {
+      return Array.from(navigator.getGamepads?.() ?? []).find(
+        (p) => p?.connected,
+      );
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "SecurityError")
+        return null;
+      throw error;
+    }
+  }
   function poll() {
-    const device = Array.from(navigator.getGamepads?.() ?? []).find(
-      (p) => p?.connected,
-    );
+    const device = readPad();
     const menu = device?.buttons[9]?.pressed ?? false;
     if (menu && !menuHeld) pause(!paused);
     menuHeld = menu;
