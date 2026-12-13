@@ -17,6 +17,7 @@
     "test:browser": "pnpm --filter @living-islands/game test:browser",
     "validate:assets": "node apps/game/assets/verify.mjs",
     "test:route": "pnpm --filter @living-islands/game exec node browser/route.mjs",
+    "test:workbench": "pnpm --filter @living-islands/game exec node browser/workbench.mjs",
     "test:scale": "pnpm --filter @living-islands/game exec node browser/scale.mjs",
     "verify:classic": "node apps/game/browser/verify.mjs"
   },

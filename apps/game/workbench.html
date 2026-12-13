@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Workbench · Living Islands</title>
+    <script type="module" src="/src/workbench/main.ts"></script>
+  </head>
+  <body>
+    <header><strong>Living Islands</strong><span>Developer workbench</span><code>Build <b id="build">BUILD_FINGERPRINT</b></code></header>
+    <main>
+      <aside>
+        <p class="label">Classic &nbsp; / &nbsp; Local</p><h1>Scenario</h1>
+        <fieldset><legend>Choose a fixture</legend>
+          <button type="button" data-choice="0">First Light <small>Restored grove</small></button>
+          <button type="button" data-choice="1">First Light <small>Dense woodland</small></button>
+          <button type="button" data-choice="2">Training ground <small>Foundations</small></button>
+        </fieldset>
+        <label for="seed">Seed</label>
+        <div class="seed"><button type="button" id="less" aria-label="Decrease seed">−</button><input type="number" min="0" max="4294967295" step="1" required id="seed"><button type="button" id="more" aria-label="Increase seed">+</button></div>
+        <p id="error" role="alert"></p>
+        <div class="controls"><button type="button" id="start">Start</button><button type="button" id="pause">Pause</button><button type="button" id="reset">Reset</button><button type="button" id="abort">Abort</button></div>
+        <p class="note">Runs stay in memory. Player saves are never opened.</p>
+      </aside>
+      <section aria-label="Fixture preview">
+        <div class="heading"><div><p id="description" class="label"></p><h2 id="title">Loading fixture…</h2></div><output id="phase"></output></div>
+        <div class="chart"><svg viewBox="50 0 500 430" role="img" aria-label="Plan of the selected fixture" id="map"></svg></div>
+        <div class="stats"><div><span>Seed</span><code id="activeSeed"></code></div><div><span>Content</span><code id="revision"></code></div><div><span>Tick</span><code id="tick">0</code></div><div><span>Run</span><code id="run">—</code></div></div>
+      </section>
+    </main>
+    <footer>
+      <span>Keyboard</span> ← → Fixture · ↑ ↓ Seed · S Start · P Pause · R Reset · Esc Abort<br>
+      <span>Gamepad</span> D-pad Fixture / Seed · A Start · Menu Pause · X Reset · B Abort
+    </footer>
+  </body>
+</html>

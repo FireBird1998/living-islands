@@ -110,3 +110,22 @@ The [restored scene](apps/game/src/fixtures/first-light.openui) and [denser vari
 The `FirstLight` root takes the scene ID `"first-light"`, seed, content revision and a list of named references. Include one each of `Spawn`, `Observation`, `Bridge`, `Cottage`, `Waterfall`, `Lookout` and `Forest`. Supply a unique ID and X and Z in metres within 64 m of the origin. These are provisional ground anchors for the walk test. Forest also takes an integer from 1 to 96. Try changing 32 to 64. The six landmarks keep their IDs and positions.
 
 Use `activateFirstLight(null, source, 0)` for a new fixture. For edits pass the current active object and its edit revision. Use the returned read-only scenario to inspect `landmarks` by role and `forest.count` for density. A rejected edit returns a diagnostic and the original active object. The authored content revision stays separate from this edit counter. This development scenario has no adventure progress or save access.
+
+## Run the developer workbench
+
+Use `pnpm dev` and open `/workbench.html` on the printed local origin. The separate development entry runs an isolated fixed-step session and shows the authored route as a plan. The dots represent the seeded woodland count. This view tests fixture controls before the 3D route is connected. The regular production build excludes the workbench.
+
+Choose the restored grove, dense woodland or training ground. Changing the scenario or seed discards the current run. Seeds are integers from 0 to 4294967295. Start creates a fresh in-memory session. Reset starts another with the same seed. Abort discards it. Losing focus pauses the clock. Resume explicitly.
+
+| Action | Keyboard | Standard gamepad |
+| --- | --- | --- |
+| Change fixture | Left / right outside seed input | D-pad left / right |
+| Adjust seed | Up / down or enter a number | D-pad up / down |
+| Start | S | A |
+| Pause or resume | P | Menu |
+| Reset | R | X |
+| Abort | Escape | B |
+
+Record the build fingerprint, variant, seed, content revision and run identifier with each trace. The fingerprint hashes the game source, lockfile and workbench markup at page load. Reload after code changes. The run label shows the last eight characters of a fresh fixture UUID. No player profile is needed.
+
+After installing Chromium, run `pnpm test:workbench` for a disposable keyboard and simulated gamepad session. Inspect the recording, screenshots and reset trace under `.workspace/l03/`. The test compares a synthetic profile byte for byte and detects storage access. Run `pnpm test` for late callback and production exclusion checks.
