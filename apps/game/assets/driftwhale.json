@@ -1,0 +1,25 @@
+{
+  "id": "driftwhale",
+  "revision": 1,
+  "file": "driftwhale.glb",
+  "sources": {
+    "export_driftwhale.py": "62cb980bba76dc1e3ef91dec0a932aee0dedb4aab94fbc1dfc9bc08186750b6c",
+    "character.py": "b859ae8da532a983117ec5fd1c1a5b1d22e8f176bf1760fbde915fe8ccdac277"
+  },
+  "credit": "Living Islands contributors (original Codex-assisted Blender design and animation)",
+  "clearance": "CC-BY-4.0",
+  "origin": "buoyancy-centre",
+  "units": "metres",
+  "up": "Y",
+  "front": "+Z",
+  "materials": ["TrailPaint"],
+  "sockets": [],
+  "clips": ["Bank"],
+  "bounds": [[-8.64, -2.60917, -14.72998], [8.64, 2.60917, 11.0]],
+  "triangles": 34756,
+  "dependencies": [],
+  "lod": "distant",
+  "collision": "none",
+  "bytes": 4335200,
+  "sha256": "b0f8c1b591c77dbdc74c501b147f97cee0cbecd0c14fb92f79d46560cd1b96bb"
+}

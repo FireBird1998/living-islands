@@ -87,12 +87,17 @@ export function paintVeil(scene: Scene, air: Atmosphere, high: boolean) {
     uniforms: air,
     vertexShader: `
       uniform float seconds;
+      uniform vec3 wake;
+      varying float shade;
       uniform vec2 breeze;
       varying float distanceToEye;
       varying vec3 n;
       void main(){
         vec4 p=instanceMatrix*vec4(position,1.);
         p.xz+=breeze*1.8*sin(.14*seconds+.015*p.z);
+        vec2 delta=p.xz-wake.xy;
+        shade=wake.z*(1.-smoothstep(0.,21.,length(delta)));
+        p.y-=shade*4.;
         vec4 eye=viewMatrix*p;
         distanceToEye=length(eye.xyz);
         n=normal;
@@ -101,12 +106,13 @@ export function paintVeil(scene: Scene, air: Atmosphere, high: boolean) {
     `,
     fragmentShader: `
       uniform vec3 sunlight;
+      varying float shade;
       varying float distanceToEye;
       varying vec3 n;
       void main(){
         float light=dot(normalize(n),sunlight)*.23+n.y*.56;
         vec3 cloud=mix(vec3(.36,.47,.8),vec3(1.,.91,.83),smoothstep(-.21,.45,light));
-        gl_FragColor=vec4(mix(cloud,vec3(1.,.8,.72),smoothstep(51.,123.,distanceToEye)),1.);
+        gl_FragColor=vec4(mix(cloud*(1.-.52*shade),vec3(1.,.8,.72),smoothstep(51.,123.,distanceToEye)),1.);
         #include <colorspace_fragment>
       }
     `,

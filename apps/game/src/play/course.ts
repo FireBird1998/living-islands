@@ -1,9 +1,11 @@
 import { Box3, MathUtils, Raycaster, Vector3 } from "three";
 import type { mountViewport } from "../rendering/viewport";
+import type { loadVisitor } from "../rendering/visitor";
 import { makeWalker } from "../rendering/walker";
 import type { CliffLayout } from "../simulation/cliff-layout";
 import { createCompanion } from "../simulation/companion";
 import { type Pose, physicsReady } from "../simulation/controller";
+import { encounter, type Passage } from "../simulation/encounter.ts";
 import { FixedSession, type Step, tickRate } from "../simulation/fixed-session";
 import { createMotion } from "../simulation/motion";
 import { observationSite } from "../simulation/observation";
@@ -33,12 +35,16 @@ export function startCourse(
   cliff?: CliffLayout,
   panel?: ControlPanel,
   walker: Walker = makeWalker(),
+  visitor?: Awaited<ReturnType<typeof loadVisitor>>,
 ) {
   const { canvas, scene, camera, cameraMount } = view;
   const motion = createMotion(scenario, cliff?.solids);
   const companion = cliff ? createCompanion(cliff) : undefined;
   let fox = companion?.pose(),
     lastFox = fox;
+  const watch = cliff && visitor ? encounter(cliff.source) : undefined;
+  let passage: Passage | undefined;
+  if (visitor) scene.add(visitor.root);
   const wheel = scene.getObjectByName("Waterwheel");
   const proxy = scene.getObjectByName("Companion");
   const foxHead = proxy?.getObjectByName("CompanionHead");
@@ -81,6 +87,7 @@ export function startCourse(
         console.debug("Input", JSON.stringify(input));
     previous = current;
     current = motion.step(data);
+    passage = watch?.(data.tick, current);
     lastFox = fox;
     fox = companion?.step(current);
     if (
@@ -134,7 +141,11 @@ export function startCourse(
       proxy.rotation.y = lerp(lastFox.heading, fox.heading, alpha);
       foxHead.rotation.x = damp(
         foxHead.rotation.x,
-        fox.clip === "Investigate" ? 0.76 : 0,
+        passage && passage.elapsed < 225
+          ? -0.61
+          : fox.clip === "Investigate"
+            ? 0.76
+            : 0,
         11,
         dt,
       );
@@ -143,6 +154,15 @@ export function startCourse(
         fox.clip === "LookBack" ? 0.29 : 0,
         9,
         dt,
+      );
+    }
+    visitor?.show(passage, alpha);
+    if (visitor && view.wake) {
+      const p = visitor.root.position;
+      view.wake.set(
+        p.x,
+        p.z,
+        visitor.root.visible && !reduced ? visitor.wake : 0,
       );
     }
     if (wheel) wheel.rotation.x = (-(session.tick + alpha) * 0.42) / tickRate;
@@ -232,6 +252,11 @@ export function startCourse(
               discoveries: session.discovery ? 1 : 0,
               revision: session.session.revision,
               wheel: wheel?.rotation.x,
+              passage,
+              headPitch: foxHead?.rotation.x,
+              visitor: visitor?.root.visible
+                ? visitor.root.position.toArray()
+                : undefined,
               clip: walker.clip,
               companion: fox,
               reach,
@@ -251,6 +276,7 @@ export function startCourse(
     controls.dispose();
     session.dispose();
     motion.dispose();
+    visitor?.dispose();
     walker.dispose();
   };
 }

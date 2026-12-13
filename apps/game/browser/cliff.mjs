@@ -14,11 +14,14 @@ const layout = cliffLayout(scene);
 const mode = process.env.ROUTE_INPUT;
 if (mode) assert.ok(["keyboard", "pad"].includes(mode));
 const companion = process.env.COMPANION === "1";
-const dir = companion
-  ? "../../.workspace/l09"
-  : mode
-    ? `../../.workspace/l05/${mode}`
-    : "../../.workspace/l04";
+const encounter = process.env.ENCOUNTER === "1";
+const dir = encounter
+  ? "../../.workspace/l15"
+  : companion
+    ? "../../.workspace/l09"
+    : mode
+      ? `../../.workspace/l05/${mode}`
+      : "../../.workspace/l04";
 await mkdir(dir, { recursive: true });
 const server = await createServer({ server: { host: "127.0.0.1", port: 0 } });
 let browser;
@@ -195,7 +198,82 @@ try {
     }
   await page.waitForTimeout(650);
   let checks;
-  if (companion) {
+  if (encounter) {
+    const history = [];
+    const capture = async (name, min) => {
+      const deadline = Date.now() + 22000;
+      let pose = await read();
+      while ((pose.passage?.elapsed ?? -1) < min) {
+        assert.ok(Date.now() < deadline, JSON.stringify(pose));
+        await page.waitForTimeout(50);
+        pose = await read();
+        history.push(pose);
+      }
+      await shot(name);
+      return pose;
+    };
+    const rising = await capture("rise", 294);
+    const bank = await capture("bank", 436);
+    const dive = await capture("dive", 627);
+    const gone = await capture("gone", 930);
+    assert.ok(bank.visitor && rising.visitor && dive.visitor);
+    const approach = sampled.filter((p) => p.passage);
+    assert.ok(
+      [...approach, ...history].some(
+        (p) => p.passage.elapsed < 105 && p.headPitch < -0.25,
+      ),
+      "Lumi should look up before the rise",
+    );
+    assert.ok(
+      Math.abs(bank.headPitch) < 0.03 && Math.abs(gone.headPitch) < 0.03,
+    );
+    assert.equal(gone.visitor, undefined);
+    assert.equal(gone.yaw, bank.yaw);
+    assert.equal(gone.discoveries, 0);
+    await walk(10, -31);
+    await walk(9, -38);
+    assert.equal((await read()).passage.cue, "gone");
+    await page.goto(`${url}&quality=low`);
+    await canvas.waitFor();
+    assert.equal((await read()).passage, undefined);
+    for (const [i, [x, z]] of route.entries()) {
+      await walk(x, z);
+      if (i === 1) {
+        await page.keyboard.press("e");
+        await page.waitForFunction(
+          () =>
+            JSON.parse(document.querySelector("canvas").dataset.pose)
+              .discoveries === 1,
+        );
+        await page.keyboard.press("j");
+        await page.getByRole("dialog").waitFor();
+        await page.keyboard.press("Escape");
+        await page.getByRole("dialog").waitFor({ state: "hidden" });
+      }
+    }
+    const repeat = await capture("again", 436);
+    assert.ok(repeat.visitor && repeat.discoveries === 1);
+    await steer(["ArrowRight"]);
+    await page.waitForTimeout(920);
+    await steer([]);
+    const turned = await read();
+    assert.ok(Math.abs(turned.yaw - repeat.yaw) > 0.6);
+    await shot("away");
+    await steer(["w", "Shift"]);
+    await page.waitForTimeout(620);
+    await steer([]);
+    const left = await read();
+    assert.ok(Math.hypot(left.x - turned.x, left.z - turned.z) > 1);
+    assert.equal(left.passage.start, repeat.passage.start);
+    checks = {
+      bank,
+      repeat,
+      turned,
+      left,
+      history,
+      approach,
+    };
+  } else if (companion) {
     checks = { reactions, sampled };
   } else if (mode) {
     assert.ok(sampled.some((p) => p.reach < 5.5 || p.hidden > 0));
@@ -240,7 +318,7 @@ try {
           ? "Chrome with GPU enabled"
           : "Chromium with SwiftShader",
         renderer,
-        scaleStudy: true,
+        scaleStudy: false,
         browser: browser.version(),
         seed: scene.seed,
         revision: scene.contentRevision,

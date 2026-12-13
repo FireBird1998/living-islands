@@ -1,10 +1,11 @@
-import type { Scene } from "three";
+import type { Scene, Vector3 } from "three";
 import { Group, PerspectiveCamera, WebGLRenderer } from "three";
 
 export function mountViewport(
   host: HTMLElement,
   createStage: () => {
     scene: Scene;
+    wake?: Vector3;
     dispose: () => void;
     environment?: (
       seconds: number,
@@ -80,6 +81,7 @@ export function mountViewport(
     camera,
     canvas,
     scene: stage.scene,
+    wake: stage.wake,
     environment: stage.environment,
     drawInitialFrame() {
       renderer.render(stage.scene, camera);
