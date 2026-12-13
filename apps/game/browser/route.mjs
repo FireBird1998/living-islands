@@ -76,6 +76,13 @@ try {
       },
     });
   });
+  const origin = new URL(server.resolvedUrls.local[0]).origin;
+  await page.route("**/*", (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin === origin) return route.continue();
+    errors.push(`Unexpected network request to ${url.origin}`);
+    return route.abort();
+  });
   await page.goto(`${server.resolvedUrls.local[0]}?trace`);
   console.log("Chromium", browser.version());
   const enter = page.getByRole("button", { name: "Explore" });
@@ -105,6 +112,20 @@ try {
     const after = await until("Stopped", (p) => p.tick >= before.tick + 15);
     assert.ok(Math.hypot(after.x - before.x, after.z - before.z) < 0.015);
   }
+  const identity = page.locator("#identity");
+  const description = "training-ground · seed 42 · edit 1 · start, stone";
+  assert.equal(await identity.innerText(), description);
+  const original = await page.locator("canvas").elementHandle();
+  await page.getByRole("button", { name: "Try invalid edit" }).click();
+  assert.match(
+    await page.locator("#diagnostic").innerText(),
+    /Kept edit 1.*missing reference absent/,
+  );
+  assert.equal(await identity.innerText(), description);
+  assert.ok(await original.evaluate((canvas) => canvas.isConnected));
+  await original.dispose();
+  await shot("rejected");
+  console.log("OpenUI", description, "invalid edit rejected, canvas retained");
   await enter.click();
   await page.locator("canvas[data-pose]").waitFor();
   await until("Start", (p) => p.tick >= 8);

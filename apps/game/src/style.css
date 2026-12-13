@@ -147,3 +147,16 @@ noscript {
     normal 3rem Georgia,
     serif;
 }
+
+#fixture {
+  margin-top: 1rem;
+  padding: 1rem;
+  max-width: 16rem;
+  background: #fff8e6;
+  border-radius: 0.75rem;
+  font-size: 0.9rem;
+}
+#fixture button {
+  margin: 0.75rem 0;
+  padding: 0.6rem 1rem;
+}

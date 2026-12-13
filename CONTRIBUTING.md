@@ -74,7 +74,7 @@ marker = Landmark("stone", 1, -2)
 
 Use one call per line, double-quoted IDs, commas, and numbers in JavaScript’s standard string form. Name each declaration once, starting with a lowercase letter. The root takes an ID, seed, content revision and ordered references. Each entity takes an ID and X and Z coordinates in metres. Use one spawn and keep every point within 4.5 metres of the centre. The fixture supports up to 16 entities and 4,096 characters.
 
-Run `pnpm test` to compare the decoded program with the JSON fixture and see the rejection diagnostics. The [broken program](apps/game/test/fixtures/missing-reference.openui) references an undefined name. Invalid or incomplete programs leave the accepted program, scenario and edit revision intact. Use revision zero for the first activation. Each successful edit advances the edit revision independently of the authored content revision.
+Run `pnpm test` to compare the decoded program with the JSON fixture and see the rejection diagnostics. The [broken program](apps/game/src/fixtures/missing-reference.openui) references an undefined name. Invalid or incomplete programs leave the accepted program, scenario and edit revision intact. Use revision zero for the first activation. Each successful edit advances the edit revision independently of the authored content revision.
 
 ## Explore the training ground
 
@@ -90,3 +90,15 @@ Run `pnpm dev` and select **Explore**. The training ground uses a temporary figu
 The course pauses on focus loss. Resume explicitly, then press a movement key again or return the stick to neutral before moving. The controller uses Rapier with a 60 Hz fixed step. Cosmetic ground cover and the floating jewel do not block movement.
 
 After the [browser setup](#check-the-classic-viewport), run `pnpm build` and `pnpm test:route`. The test uses a real Chromium page, keyboard events and a simulated standard gamepad. It records a local video, screenshots and a tick-indexed input trace in `.workspace/f07/`. It replays consumed input in a separate Rapier world and checks position within two millimetres, grounding, camera direction and returns. The test uses `?trace` to expose poses and log normalized controls locally. The synthetic gamepad does not verify physical devices.
+
+## Verify Classic offline
+
+After the [normal install](#run-the-contributor-build) and [Chromium setup](#check-the-classic-viewport), run `pnpm verify:classic` from the root. The runner stops at the first failure in `check`, `build`, `test:browser` or `test:route`. It requires no inference service, credentials, hosted environment, Blender or player saves. Each browser test starts a loopback preview and a disposable browser context. The course test blocks requests outside its preview origin.
+
+To inspect the authored fixture manually, add `?trace` to the preview URL. Confirm seed 42 and the IDs `start` and `stone`. Select **Try invalid edit** and check that edit 1 stays active when the reference is missing. Select **Explore** and try the controls. Trace mode records normalized input in the browser console.
+
+Look in `.workspace/f09/latest.log` for the current transcript. Failures also create a separate timestamped log that survives a successful retry. For a deliberate failure, change `marker` to `absent` in the sample program’s root line in a disposable checkout. Verify the command fails, restore the original line and repeat. Keep local paths and logs private.
+
+The separate [Blender handoff and scale checks](apps/game/assets/README.md) run on an asset workstation. Generate the files before running `pnpm validate:assets` and `pnpm test:scale`. They are independent of the regular browser setup.
+
+The [proposed pull request workflow](.github/proposals/classic.yml) is inactive pending authorization for hosted runs. It uses the same Classic command with read-only repository access and no project secrets.
