@@ -12,7 +12,7 @@ Those questions guide the first island's design.
 
 An early local prototype used [Three.js](https://threejs.org/) to render the island and [OpenUI](https://github.com/thesysdev/openui) to describe the quest locations and display progress. The player could explore with a fox companion, collect three sun crystals and awaken the tree.
 
-The [contributor build](CONTRIBUTING.md#run-the-contributor-build) opens a small 3D training ground in Classic mode. Select **Explore** to [move, jump and try the return pad](CONTRIBUTING.md#explore-the-training-ground). You can also [test the WebGL 2 viewport](CONTRIBUTING.md#check-the-classic-viewport), restart the scene and recover from a graphics interruption. The original playable prototype and game assets remain separate.
+The [contributor build](CONTRIBUTING.md#run-the-contributor-build) opens a small 3D training ground in Classic mode. Select **Explore** to [move, jump and try the return pad](CONTRIBUTING.md#explore-the-training-ground). You can also [test the WebGL 2 viewport](CONTRIBUTING.md#check-the-classic-viewport), restart the scene and recover from a graphics interruption. Try the [First Light explorer](apps/game/assets/README.md#first-light-explorer) in the development viewer and on the cliff route.
 
 ## Get involved
 
@@ -20,4 +20,4 @@ See [Contributing](CONTRIBUTING.md) for how to take part during design.
 
 ## License
 
-The project's code is available under the [MIT License](LICENSE). Art, models, music and other media will have their own licensing terms when published.
+The project's code is available under the [MIT License](LICENSE). The [First Light explorer model and its eight animations](apps/game/assets/README.md#explorer-credit) are available under CC BY 4.0. Other assets require their own terms.
