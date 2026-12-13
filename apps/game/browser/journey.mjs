@@ -110,6 +110,8 @@ try {
     if (expected === "passed") {
       assert.equal(report.discoveries, 1);
       assert.equal(report.passed.length, 14);
+      for (const cue of ["rise", "bank", "gone"])
+        assert.ok(report.cues.includes(cue));
       assert.equal(pose.passage.cue, "gone");
       assert.equal(pose.returns, 0);
       assert.ok(

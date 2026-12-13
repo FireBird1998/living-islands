@@ -203,3 +203,11 @@ Open `/cliff.html?seed=42` on the local development server. Movement on a contro
 Walk past the flower patch, cross the bridge, approach the falls and reach the outlook. Turn during the distant call. Each caption follows the camera. Pause or open the journal to silence the mix. Resume during a cue to see the remaining caption without replaying the sound.
 
 Use `LOCAL_CHROME=1 pnpm test:audio` and `LOCAL_CHROME=1 pnpm test:muted` after browser setup. Both set ambience to 85% and effects to 100%. Inspect `.workspace/l16/audible/` and `.workspace/l16/muted/`. Each contains the canvas recording with its synchronized post-master track in `mix.webm`, the complete silent browser recording with overlays in `walk.webm`, and `walk.json` with sound levels and five pause, dispose and reload checks. No microphone input is used. See the [source ledger](apps/game/assets/README.md#first-light-sound-sources).
+
+### Run the automated explorer
+
+Open the [live inspector](#inspect-the-live-scene) and select **Run from spawn**. A fresh walk starts from the accepted program and seed. The explorer follows the public trail through the same keyboard handler as the player. It steers toward each stop, waits for a visible observation, uses E, opens the journal with J and checks the rendered entry. It crosses to the outlook, waits for the pass and turns to verify control. Avoid manual inputs during the run. **Abort** releases held keys. Starting again creates a fresh session.
+
+**Save trace** keeps a local JSON record of the build, seed, session, attempted input edges at their dispatch ticks, completed steps and first failure. The clock pauses while the book is open, so its timeout uses elapsed time. A second without forward progress while walking ends that step early. **Save frame** captures the scene on the failure frame. Keep the matching source link with traces from edited scenarios.
+
+Run `LOCAL_CHROME=1 pnpm test:journey` for the abort, two passes and a deliberate blocked crossing. Inspect `.workspace/l18/` for the trace files, consumed simulation inputs, screenshots and browser recording. The runner sends keyboard events through the page. It never moves the explorer directly, writes a discovery or advances the simulation clock.

@@ -64,6 +64,7 @@ export function explore(
     reading = 0,
     turn = 0;
   let best = Infinity;
+  const cues = new Set<string>();
   let failure:
     | {
         step: string;
@@ -151,7 +152,10 @@ export function explore(
       return;
     }
     if (i === 12) {
+      if (p.cue) cues.add(p.cue);
       if (p.cue === "gone") {
+        if (!cues.has("rise") || !cues.has("bank"))
+          return fail(p, "Incomplete encounter");
         turn = p.yaw;
         advance(p);
       }
@@ -207,6 +211,7 @@ export function explore(
         tick: lastTick,
         timeout: limits[i],
         inputs,
+        cues: [...cues],
         passed,
         failure,
       };

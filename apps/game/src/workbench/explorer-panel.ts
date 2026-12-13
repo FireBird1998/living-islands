@@ -65,10 +65,10 @@ export function explorerPanel(panel: HTMLElement, start: () => void) {
         const { result, step, tick, inputs, timeout, failure } = report;
         if (result === "running" && now - painted < 120) return;
         painted = now;
-        const last = inputs.at(-1);
+        const last = failure?.lastInput ?? inputs.at(-1);
         const lines = [
           `${result} · ${step} · Tick ${tick}`,
-          `${timeout} s limit · ${inputs.length} inputs${last ? ` · ${last.code}` : ""}`,
+          `${timeout} s limit · ${inputs.length} inputs${last ? ` · ${last.code} ${last.down ? "↓" : "↑"}` : ""}`,
         ];
         if (failure)
           lines.push(
