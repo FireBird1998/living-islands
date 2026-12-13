@@ -117,6 +117,8 @@ test("an infeasible edit preserves the active cliff and names the anchor", () =>
     ["9, -38", "10, -31", /outlook/],
     ["9, -38", "10, -5", /outlook/],
     ["-3, -9", "-1.4, -1", /flower-patch/],
+    ["-3, -9", "7, -9", /flower-patch/],
+    ["-3, -9", "6.5, -9", /flower-patch/],
   ]) {
     const result = activateFirstLight(
       current,

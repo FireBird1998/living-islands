@@ -110,6 +110,18 @@ export function cliffLayout(scene: FirstLight, blocked = false) {
     Lookout,
   ];
   for (const [index, [x, z]] of trail.entries()) {
+    // The two seams share an edge with the deck. Everywhere else leave
+    // enough room on the bank for the player's capsule and steering error.
+    const supported = solids.some(
+      (s) =>
+        (s.kind === "bank" || s.kind === "deck") &&
+        Math.abs(x - s.x) <= s.w / 2 - 0.5 &&
+        Math.abs(z - s.z) <= s.d / 2 - (s.kind === "deck" ? 0 : 0.5),
+    );
+    if (!supported)
+      throw new Error(
+        `placement · ${owners[index].id}: keep the walking point on safe footing`,
+      );
     if (index === 0) continue;
     const [px, pz] = trail[index - 1];
     if (Math.hypot(x - px, z - pz) < 0.1)
