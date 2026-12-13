@@ -173,7 +173,7 @@ try {
   }
   for (const controller of [false, true]) {
     await p.goto(
-      `${base}cliff.html?trace&seed=42${controller ? "&missing-media" : ""}`,
+      `${base}cliff.html?trace&seed=42${controller ? "&missing-media&quality=low" : ""}`,
     );
     await canvas.waitFor();
     await open("empty", controller);

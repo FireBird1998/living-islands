@@ -5,7 +5,8 @@ import { cpus, platform, release } from "node:os";
 import { chromium } from "playwright";
 import { createServer } from "vite";
 
-const dir = "../../.workspace/l12";
+const meadow = process.argv.includes("--meadow");
+const dir = meadow ? "../../.workspace/l13" : "../../.workspace/l12";
 await mkdir(dir, { recursive: true });
 const server = await createServer({ server: { host: "127.0.0.1", port: 0 } });
 let browser;
@@ -31,32 +32,47 @@ try {
     await (await p.request.get(`${url}workbench.html`)).text()
   ).match(/id="build">([a-f0-9]{12})</)?.[1];
   assert.ok(build);
-  const views = {
-    ridge: [
-      [0, 2.65, 5.6],
-      [0, 1.65, 0],
-    ],
-    bridge: [
-      [1, 2.65, -6.4],
-      [1, 1.65, -12],
-    ],
-    doorway: [
-      [5, 2.65, -16.4],
-      [7, 1.65, -23],
-    ],
-    wheel: [
-      [13.5, 2.52, -21],
-      [9.2, 1.91, -26],
-    ],
-    cascade: [
-      [12, 1.9, -25.6],
-      [12.5, 0.7, -30.1],
-    ],
-    woodland: [
-      [-1, 2.65, -20],
-      [-6, 1.65, -27],
-    ],
-  };
+  const views = meadow
+    ? {
+        ridge: [
+          [0, 2.65, 5.6],
+          [0, 1.65, 0],
+        ],
+        flowers: [
+          [-1.6, 2.65, -2.4],
+          [-1.6, 1.65, -8],
+        ],
+        outlook: [
+          [9, 2.65, -32.4],
+          [9, 1.65, -38],
+        ],
+      }
+    : {
+        ridge: [
+          [0, 2.65, 5.6],
+          [0, 1.65, 0],
+        ],
+        bridge: [
+          [1, 2.65, -6.4],
+          [1, 1.65, -12],
+        ],
+        doorway: [
+          [5, 2.65, -16.4],
+          [7, 1.65, -23],
+        ],
+        wheel: [
+          [13.5, 2.52, -21],
+          [9.2, 1.91, -26],
+        ],
+        cascade: [
+          [12, 1.9, -25.6],
+          [12.5, 0.7, -30.1],
+        ],
+        woodland: [
+          [-1, 2.65, -20],
+          [-6, 1.65, -27],
+        ],
+      };
   const runs = {};
   await p.route("**/study.html", (route) =>
     route.fulfill({
@@ -64,7 +80,8 @@ try {
       body: '<!doctype html><link rel="icon" href="data:,"><style>body{margin:0;background:linear-gradient(#70bedf,#ffecca 32%,#b8d4ed 58%,#819acd)} main{height:100vh}</style><main></main>',
     }),
   );
-  for (const variant of ["blockout", "grove"]) {
+  const variants = meadow ? ["low", "high"] : ["blockout", "grove"];
+  for (const variant of variants) {
     await p.goto(`${url}study.html`);
     runs[variant] = await p.evaluate(async (variant) => {
       const { Raycaster, Vector3 } = await import(
@@ -80,10 +97,11 @@ try {
       ).text();
       const scene = activateFirstLight(null, source, 0).active.scenario,
         layout = cliffLayout(scene);
-      const kit = variant === "grove" ? await loadGrove() : undefined;
+      const detail = ["low", "high"].includes(variant) ? variant : undefined;
+      const kit = variant !== "blockout" ? await loadGrove() : undefined;
       const view = mountViewport(
         document.querySelector("main"),
-        () => createCliff(scene, layout, true, kit),
+        () => createCliff(scene, layout, true, kit, detail),
         () => {
           throw Error("graphics lost");
         },
@@ -92,11 +110,16 @@ try {
       const wheel = view.scene.getObjectByName("Waterwheel");
       view.camera.fov = 48;
       view.camera.updateProjectionMatrix();
-      window.frame = (eye, target) => {
+      window.frame = (eye, target, seconds = 1.2, reduced = false) => {
+        view.environment?.(seconds, reduced, 0, 0);
         view.camera.position.set(...eye);
         view.camera.lookAt(...target);
         view.drawInitialFrame();
         return { matrix: view.camera.matrixWorld.toArray(), ...view.measure() };
+      };
+      window.wind = () => {
+        const t = performance.now();
+        view.setFrame((now) => view.environment((now - t) / 1000, false, 0, 0));
       };
       window.visibleStones = () => {
         const ray = new Raycaster();
@@ -133,7 +156,12 @@ try {
           .filter((n) => n.name === name)
           .map((n) => n.position.toArray());
       }
-      return { solids: layout.solids, transforms, frames: {} };
+      return {
+        solids: layout.solids,
+        transforms,
+        frames: {},
+        grass: view.scene.getObjectByName("MeadowGrass")?.count,
+      };
     }, variant);
     for (const [key, points] of Object.entries(views)) {
       const frame = await p.evaluate(
@@ -148,34 +176,76 @@ try {
         );
       }
       runs[variant].frames[key] = frame;
-      if (variant === "grove")
-        assert.deepEqual(frame.matrix, runs.blockout.frames[key].matrix);
+      if (variant === variants[1])
+        assert.deepEqual(frame.matrix, runs[variants[0]].frames[key].matrix);
       await p.waitForTimeout(420);
       await p.screenshot({ path: `${dir}/${variant}-${key}.png` });
     }
+    if (meadow) {
+      const capture = async (seconds, reduced, name) => {
+        await p.evaluate(
+          ([points, seconds, reduced]) =>
+            window.frame(...points, seconds, reduced),
+          [views.flowers, seconds, reduced],
+        );
+        return p.screenshot({
+          path: name ? `${dir}/${variant}-${name}.png` : undefined,
+        });
+      };
+      assert.ok(
+        !(await capture(0, false)).equals(await capture(1, false)),
+        "wind must move grass",
+      );
+      assert.ok(
+        (await capture(0, true, "reduced")).equals(await capture(1, true)),
+        "reduced motion must still grass",
+      );
+    }
   }
-  assert.deepEqual(runs.grove.solids, runs.blockout.solids);
-  const { solids, transforms } = runs.grove;
-  for (const [kind, id] of [
-    ["deck", "Footbridge"],
-    ["wheel", "Waterwheel"],
-    ["cottage", "MillHouse"],
-    ["trunk", "GroveTree"],
-  ]) {
-    assert.deepEqual(
-      transforms[id],
-      solids
-        .filter((s) => s.kind === kind)
-        .map((s) => [s.x, kind === "wheel" ? s.y : 0, s.z]),
+  assert.deepEqual(runs[variants[0]].solids, runs[variants[1]].solids);
+  if (meadow) {
+    assert.ok(runs.high.grass > runs.low.grass * 2.9);
+    assert.deepEqual(runs.low.transforms, runs.high.transforms);
+    for (const key of Object.keys(views)) {
+      const a = runs.low.frames[key],
+        b = runs.high.frames[key];
+      console.log(
+        key,
+        a.calls,
+        b.calls,
+        b.calls - a.calls,
+        a.triangles,
+        b.triangles,
+      );
+      assert.ok(a.calls < b.calls);
+    }
+    await p.evaluate(() => window.wind());
+    await p.waitForTimeout(4700);
+  } else {
+    const { solids, transforms } = runs.grove;
+    for (const [kind, id] of [
+      ["deck", "Footbridge"],
+      ["wheel", "Waterwheel"],
+      ["cottage", "MillHouse"],
+      ["trunk", "GroveTree"],
+    ]) {
+      assert.deepEqual(
+        transforms[id],
+        solids
+          .filter((s) => s.kind === kind)
+          .map((s) => [s.x, kind === "wheel" ? s.y : 0, s.z]),
+      );
+    }
+    assert.ok(
+      transforms.FernBush.length > 0 && transforms.MossStone.length > 0,
     );
+    await p.evaluate((points) => {
+      window.frame(...points);
+      window.turn();
+    }, views.wheel);
+    await p.waitForTimeout(4400);
+    await p.screenshot({ path: `${dir}/turning.png` });
   }
-  assert.ok(transforms.FernBush.length > 0 && transforms.MossStone.length > 0);
-  await p.evaluate((points) => {
-    window.frame(...points);
-    window.turn();
-  }, views.wheel);
-  await p.waitForTimeout(4400);
-  await p.screenshot({ path: `${dir}/turning.png` });
   assert.deepEqual(errors, []);
   const report = {
     build,

@@ -18,18 +18,25 @@ import {
 import type { CliffLayout, Solid } from "../simulation/cliff-layout";
 import type { FirstLight } from "../world/first-light";
 import type { Grove } from "./grove";
+import { plantMeadow } from "./meadow";
+import { type Detail, meadowPlan } from "./meadow-plan";
 
-// Deliberately simple silhouettes. Every walkable face comes from the physics layout.
+// Keep the blockout as a matched reference. Both views share the physics layout.
 export function createCliff(
   sceneData: FirstLight,
   layout: CliffLayout,
   scaleStudy = false,
   grove?: Grove,
+  detail?: Detail,
 ) {
   const scene = new Scene();
 
   scene.fog = new Fog(0xffefce, 12, 114);
-  scene.add(new HemisphereLight(0xfff6d8, 0x86aeae, 1.75));
+  scene.add(
+    detail
+      ? new HemisphereLight(0xc2deff, 0xe5bb92, 1.94)
+      : new HemisphereLight(0xfff6d8, 0x86aeae, 1.75),
+  );
   const sun = new DirectionalLight(0xffe4ac, 2.3);
   sun.position.set(-16, 26, -10);
   sun.target.position.set(2, 0, -20);
@@ -45,6 +52,16 @@ export function createCliff(
   sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.normalBias = 0.025;
+  if (detail) {
+    scene.fog = new Fog(0xffdbba, 11, 130);
+    sun.position.set(-30, 24, -24);
+    sun.color.setHex(0xffd393);
+    sun.intensity = 3.25;
+    sun.castShadow = detail === "high";
+    sun.shadow.radius = 2.4;
+  }
+  const plan = meadowPlan(layout);
+  const meadow = detail ? plantMeadow(scene, layout, plan, detail) : undefined;
   scene.add(sun, sun.target);
 
   const cube = new BoxGeometry(),
@@ -111,18 +128,6 @@ export function createCliff(
     lightWood = 0xd59757,
     leaf = 0x79ad59;
   const [wx, , wz] = sceneData.landmarks.Waterfall.position;
-  function onPath(x: number, z: number) {
-    return layout.trail.slice(1).some(([a, b], i) => {
-      const [sx, sz] = layout.trail[i],
-        dx = a - sx,
-        dz = b - sz;
-      const t = Math.min(
-        1,
-        Math.max(0, ((x - sx) * dx + (z - sz) * dz) / (dx * dx + dz * dz)),
-      );
-      return Math.hypot(x - sx - t * dx, z - sz - t * dz) < 1.06;
-    });
-  }
   function bank({ x, y, z, w, h, d }: Solid) {
     place(cube, leaf, x, y, z, w, h, d);
     place(cube, 0x776259, x, -4, z, w - 0.12, 7, d - 0.12);
@@ -141,7 +146,29 @@ export function createCliff(
     for (let i = 0; i < w * d * 1.2; i++) {
       const px = x + (random() - 0.5) * w,
         pz = z + (random() - 0.5) * d;
-      if (onPath(px, pz) || (px > wx - 1 && Math.abs(pz - wz) < 2)) continue;
+      const dist = plan.distance(px, pz);
+      if (meadow) {
+        if (dist < 0.98 && (dist > 0.54 || i % 4 === 0)) {
+          const r = 0.04 + (0.11 * (i % 7)) / 6;
+          place(
+            stone,
+            [0xc0875f, 0xf4ca95, 0xa07861][i % 3],
+            px,
+            0.01,
+            pz,
+            r,
+            0.036,
+            r * 0.82,
+          );
+        }
+      }
+      if (dist < 1.06 || (px > wx - 1 && Math.abs(pz - wz) < 2)) continue;
+      if (meadow) {
+        // Preserve the reference seed sequence for distant shapes.
+        random();
+        random();
+        continue;
+      }
       place(
         cone,
         i % 2 ? 0x357447 : 0xb6c749,
@@ -318,23 +345,58 @@ export function createCliff(
         break;
     }
   }
-  for (let i = 1; i < layout.trail.length; i++) {
-    const [a, b] = layout.trail[i - 1],
-      [x, z] = layout.trail[i];
-    const n = Math.ceil(Math.hypot(a - x, b - z) * 6);
-    for (let j = 0; j <= n; j++) {
-      const px = a + ((x - a) * j) / n,
-        pz = b + ((z - b) * j) / n;
-      if (Math.abs(pz - sceneData.landmarks.Bridge.position[2]) < 4.72)
-        continue;
-      place(pole, 0xd7ae70, px, 0.009, pz, 1.96, 0.018, 1.73);
+  if (!meadow)
+    for (let i = 1; i < layout.trail.length; i++) {
+      const [a, b] = layout.trail[i - 1],
+        [x, z] = layout.trail[i];
+      const n = Math.ceil(Math.hypot(a - x, b - z) * 6);
+      for (let j = 0; j <= n; j++) {
+        const px = a + ((x - a) * j) / n,
+          pz = b + ((z - b) * j) / n;
+        if (Math.abs(pz - sceneData.landmarks.Bridge.position[2]) < 4.72)
+          continue;
+        place(pole, 0xd7ae70, px, 0.009, pz, 1.96, 0.018, 1.73);
+      }
     }
-  }
   const [fx, , fz] = sceneData.landmarks.Observation.position;
   for (let i = 0; i < 55; i++) {
     const x = fx + random() * 1.8 - 0.9,
       z = fz + random() * 1.9 - 0.95,
       h = 0.28 + random() * 0.45;
+    if (meadow) {
+      place(pole, 0x397643, x, h / 2, z, 0.019, h, 0.019);
+      for (const side of [-1, 1])
+        place(
+          stone,
+          side > 0 ? 0x57963e : 0x78a750,
+          x + side * 0.065,
+          0.13 + h * 0.22,
+          z,
+          0.082,
+          0.29,
+          0.094,
+          -side * 0.86,
+        );
+      for (let j = 0; j < 5; j++) {
+        const r = 0.086 - 0.008 * j;
+        const a = j * 2.4 + i;
+        const tint =
+          i % 4 === 0
+            ? 0xfff6d6
+            : [0x623eac, 0x9867d2, 0xae81e9, 0xdcb0ff, 0xffdcff][j];
+        place(
+          stone,
+          tint,
+          x + Math.sin(a) * r * 0.39,
+          h - 0.12 + 0.043 * j,
+          z + Math.cos(a) * r * 0.39,
+          r * 1.3,
+          r * 1.1,
+          r * 1.25,
+        );
+      }
+      continue;
+    }
     place(pole, 0x397643, x, h / 2, z, 0.045, h, 0.045);
     place(
       stone,
@@ -532,7 +594,9 @@ export function createCliff(
   }
   return {
     scene,
+    environment: meadow?.update,
     dispose() {
+      meadow?.dispose();
       scene.traverse((o) => {
         if (o instanceof InstancedMesh) o.dispose();
       });
