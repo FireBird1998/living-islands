@@ -23,7 +23,9 @@ try {
   });
   page.setDefaultTimeout(20000);
   const errors = [];
-  page.on("response",response=>{if(response.status()>=400)errors.push(response.url());});
+  page.on("response", (response) => {
+    if (response.status() >= 400) errors.push(response.url());
+  });
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
     if (m.type() === "error") errors.push(m.text());
