@@ -6,11 +6,14 @@ import { chromium } from "playwright";
 import { createServer } from "vite";
 import { cliffLayout } from "../src/simulation/cliff-layout.ts";
 import { activateFirstLight } from "../src/world/first-light.ts";
+import { createDriver } from "./route-driver.mjs";
 
 const source = await readFile("src/fixtures/first-light.openui", "utf8");
 const scene = activateFirstLight(null, source, 0).active.scenario;
 const layout = cliffLayout(scene);
-const dir = "../../.workspace/l04";
+const mode = process.env.ROUTE_INPUT;
+if (mode) assert.ok(["keyboard", "pad"].includes(mode));
+const dir = mode ? `../../.workspace/l05/${mode}` : "../../.workspace/l04";
 await mkdir(dir, { recursive: true });
 const server = await createServer({ server: { host: "127.0.0.1", port: 0 } });
 let browser;
@@ -24,6 +27,7 @@ try {
   const viewport = { width: 1280, height: 720 };
   const page = await browser.newPage({
     viewport,
+    reducedMotion: "no-preference",
     recordVideo: { dir, size: viewport },
   });
   const errors = [];
@@ -41,19 +45,12 @@ try {
   const trace = [],
     sampled = [];
   let recording = true;
-  const held = new Set();
-  async function steer(keys) {
-    for (const key of held)
-      if (!keys.includes(key)) {
-        await page.keyboard.up(key);
-        held.delete(key);
-      }
-    for (const key of keys)
-      if (!held.has(key)) {
-        await page.keyboard.down(key);
-        held.add(key);
-      }
-  }
+  const { steer, challenge } = await createDriver(
+    page,
+    read,
+    shot,
+    mode === "pad",
+  );
   async function walk(x, z, barrier = false) {
     const stop = Date.now() + 12500;
     let pose;
@@ -69,6 +66,7 @@ try {
       const keys = [];
       if (Math.abs(dx) > 0.2) keys.push(dx < 0 ? "a" : "d");
       if (Math.abs(dz) > 0.2) keys.push(dz < 0 ? "w" : "s");
+      if (mode && Math.hypot(dx, dz) > 1.4) keys.push("Shift");
       await steer(keys);
       await page.waitForTimeout(32);
     }
@@ -116,24 +114,41 @@ try {
   ]);
   for (const [i, [x, z]] of route.entries()) {
     await walk(x, z);
-    if (stops.has(i)) await shot(stops.get(i));
+    if (mode && i === 6) {
+      await walk(x, z + 1.8);
+      await walk(x, z);
+    }
+    if (stops.has(i)) {
+      await page.waitForTimeout(230);
+      await shot(stops.get(i));
+    }
   }
   await page.waitForTimeout(650);
-  for (const [x, z] of route.slice().reverse()) await walk(x, z);
-  await shot("return");
-  console.log("Uninterrupted return complete");
-  recording = false;
-  await page.goto(`${url}&blocked`);
-  await canvas.waitFor();
-  await walk(1, -14);
-  await walk(1, -21, true);
-  await shot("blocked");
+  let checks;
+  if (mode) {
+    assert.ok(sampled.some((p) => p.reach < 5.5 || p.hidden > 0));
+    recording = false;
+    checks = await challenge();
+  } else {
+    for (const [x, z] of route.slice().reverse()) await walk(x, z);
+    await shot("return");
+    console.log("Uninterrupted return complete");
+    recording = false;
+    await page.goto(`${url}&blocked`);
+    await canvas.waitFor();
+    await walk(1, -14);
+    await walk(1, -21, true);
+    await shot("blocked");
+  }
   assert.deepEqual(errors, []);
   await writeFile(
     `${dir}/walk.json`,
     JSON.stringify(
       {
         commit,
+        modeInput: mode ?? "walk",
+        checks,
+        minimumReach: Math.min(...sampled.map((p) => p.reach)),
         build,
         machine: cpus()[0].model,
         os: [platform(), release(), arch()].join(" "),

@@ -211,6 +211,13 @@ export function createCliff(
   }
   for (const s of layout.solids) {
     const { x, y, z, w, h, d } = s;
+    const occluder = ["trunk", "cascade", "barrier"].includes(s.kind)
+      ? new Group()
+      : undefined;
+    if (occluder) {
+      occluder.userData.occludes = true;
+      scene.add(occluder);
+    }
     switch (s.kind) {
       case "bank":
         bank(s);
@@ -234,7 +241,7 @@ export function createCliff(
           place(cube, wood, x, y, z - d / 2 + i * 2, 0.2, h + 0.18, 0.2);
         break;
       case "trunk":
-        place(pole, wood, x, y, z, w, h, d);
+        place(pole, wood, x, y, z, w, h, d, 0, occluder);
         place(
           stone,
           random() > 0.45 ? 0x286448 : 0x428553,
@@ -244,6 +251,8 @@ export function createCliff(
           2.7,
           3.2,
           2.6,
+          0,
+          occluder,
         );
         break;
       case "cottage":
@@ -253,8 +262,8 @@ export function createCliff(
         wheel(s);
         break;
       case "cascade":
-        place(cube, 0x747679, x, y, z, w, h, d);
-        place(cube, leaf, x, h, z, w + 0.08, 0.22, d + 0.08);
+        place(cube, 0x747679, x, y, z, w, h, d, 0, occluder);
+        place(cube, leaf, x, h, z, w + 0.08, 0.22, d + 0.08, 0, occluder);
         for (let i = 0; i < 9; i++) {
           place(
             cube,
@@ -265,6 +274,8 @@ export function createCliff(
             0.23,
             h + 0.2,
             0.23,
+            0,
+            occluder,
           );
           place(
             round,
@@ -279,9 +290,20 @@ export function createCliff(
         }
         break;
       case "barrier":
-        place(cube, 0xa33321, x, y, z, w, h, d);
+        place(cube, 0xa33321, x, y, z, w, h, d, 0, occluder);
         for (const side of [-1, 1])
-          place(cube, 0xffe498, x, y, z + 0.22, 2.65, 0.18, 0.08, side * 0.65);
+          place(
+            cube,
+            0xffe498,
+            x,
+            y,
+            z + 0.22,
+            2.65,
+            0.18,
+            0.08,
+            side * 0.65,
+            occluder,
+          );
         break;
     }
   }

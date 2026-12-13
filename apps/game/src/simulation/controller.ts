@@ -70,6 +70,10 @@ export function createController(
   );
   const controller = world.createCharacterController(0.015);
   world.step();
+  // The blockout banks are static. Keep the full capsule well back from
+  // the lip, and never checkpoint an airborne pose, rail or roof.
+  const banks = solids?.filter((s) => s.kind === "bank");
+  let footing = home;
   let grounded = true,
     velocity = 0,
     returns = 0,
@@ -87,8 +91,14 @@ export function createController(
   }
   return {
     pose,
-    step(side: number, forward: number, yaw: number, jump: boolean) {
-      const scale = (3.6 * dt) / Math.max(1, Math.hypot(side, forward));
+    step(
+      side: number,
+      forward: number,
+      yaw: number,
+      jump: boolean,
+      speed = 3.6,
+    ) {
+      const scale = (speed * dt) / Math.max(1, Math.hypot(side, forward));
       const dx = scale * (side * Math.cos(yaw) - forward * Math.sin(yaw));
       const dz = scale * (-side * Math.sin(yaw) - forward * Math.cos(yaw));
       if (dx || dz) heading = Math.atan2(-dx, -dz);
@@ -109,9 +119,20 @@ export function createController(
         y: from.y + move.y,
         z: from.z + move.z,
       };
+      if (
+        grounded &&
+        Math.abs(next.y - home.y) < 0.04 &&
+        banks?.some(
+          (s) =>
+            Math.abs(next.x - s.x) < s.w / 2 - 1.5 &&
+            Math.abs(next.z - s.z) < s.d / 2 - 1.5,
+        )
+      ) {
+        footing = { x: next.x, y: home.y, z: next.z };
+      }
       if (next.y < -3) {
-        body.setTranslation(home, true);
-        body.setNextKinematicTranslation(home);
+        body.setTranslation(footing, true);
+        body.setNextKinematicTranslation(footing);
         velocity = 0;
         grounded = true;
         returns++;
