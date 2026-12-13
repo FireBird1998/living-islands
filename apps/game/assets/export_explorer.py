@@ -5,7 +5,7 @@ from math import asin, atan2, cos, pi, sin, sqrt
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from character import Character, T, TAU, around, rotation
+from character import TAU, Character, T, around, rotation
 
 hip = 0.596
 ankle = 0.082
@@ -279,5 +279,5 @@ for clip, frames in [
     ("Land", 9),
     ("Look", 48),
 ]:
-    actor.clip(clip, frames, lambda t: pose(clip, t))
+    actor.clip(clip, frames, lambda t, name=clip: pose(name, t))
 actor.export(__file__, 1, ["Pack", "Emblem"])

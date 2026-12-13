@@ -3,8 +3,8 @@
   "revision": 1,
   "file": "explorer.glb",
   "sources": {
-    "export_explorer.py": "fe6a7d0324b94ce9ef8a5719d87888f5f5260a2d43dd9151d2ed0a9881105154",
-    "character.py": "b2cc50b25914d5130924d99cd2875cfaf71b198eb3b74272f6ac731bfac33fa9"
+    "export_explorer.py": "0761b903e3bb3dae7533abf3f76988e97e75ba54b83fdc44fbb157818b192666",
+    "character.py": "b859ae8da532a983117ec5fd1c1a5b1d22e8f176bf1760fbde915fe8ccdac277"
   },
   "credit": "Living Islands contributors (original Codex-assisted Blender design and animation)",
   "clearance": "local-review-only",

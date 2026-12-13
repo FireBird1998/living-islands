@@ -1,7 +1,7 @@
 """Shared small-mesh character authoring tools for background Blender."""
 
-from hashlib import sha256
 import json
+from hashlib import sha256
 from math import cos, pi, sin
 from pathlib import Path
 
