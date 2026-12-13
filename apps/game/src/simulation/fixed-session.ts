@@ -36,14 +36,7 @@ export class FixedSession {
   #events = new Map<string, Inspection>();
 
   constructor(id: string, source: unknown) {
-    const session = createSession(id, source);
-    for (const entity of session.scenario.entities) {
-      Object.freeze(entity.position);
-      Object.freeze(entity);
-    }
-    Object.freeze(session.scenario.entities);
-    Object.freeze(session.scenario);
-    this.#session = Object.freeze(session);
+    this.#session = Object.freeze(createSession(id, source));
   }
   get session() {
     return this.#session;

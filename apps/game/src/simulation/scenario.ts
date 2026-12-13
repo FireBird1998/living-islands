@@ -101,12 +101,21 @@ export function decodeScenario(input: unknown): Scenario {
         `${path}.position: expected three finite coordinates`,
       );
     }
-    return { id: entityId, kind, position: point };
+    return Object.freeze({
+      id: entityId,
+      kind,
+      position: Object.freeze(point),
+    });
   });
   if (entities.filter((e) => e.kind === "spawn").length !== 1) {
     throw new TypeError("entities: expected one spawn");
   }
-  return { id, seed, contentRevision, entities };
+  return Object.freeze({
+    id,
+    seed,
+    contentRevision,
+    entities: Object.freeze(entities),
+  });
 }
 
 export function createSession(id: SessionId, source: unknown): Session {
