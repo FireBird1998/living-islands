@@ -43,6 +43,10 @@ try {
           [0, 2.65, 5.6],
           [0, 1.65, 0],
         ],
+        sunset: [
+          [9, 2.65, -38],
+          [-23, 2.65, -42],
+        ],
         crossing: [
           [1, 2.65, -13],
           [6, 0.35, -17],
@@ -160,6 +164,31 @@ try {
             .attributes.position.count,
         };
       };
+      window.horizon = () => {
+        // Isolate the sky so a distant silhouette cannot mask a seam.
+        const hidden = view.scene.children.filter(
+          (child) =>
+            child.visible &&
+            child.name !== "Veil" &&
+            child !== view.cameraMount,
+        );
+        for (const child of hidden) child.visible = false;
+        view.drawInitialFrame();
+        const gl = view.canvas.getContext("webgl2"),
+          pixels = new Uint8Array(8);
+        gl.readPixels(
+          gl.drawingBufferWidth / 2,
+          gl.drawingBufferHeight / 2 - 1,
+          1,
+          2,
+          gl.RGBA,
+          gl.UNSIGNED_BYTE,
+          pixels,
+        );
+        for (const child of hidden) child.visible = true;
+        view.drawInitialFrame();
+        return [...pixels];
+      };
       window.sweep = () =>
         new Promise((resolve) => {
           const start = performance.now(),
@@ -233,6 +262,13 @@ try {
         (points) => window.frame(...points),
         points,
       );
+      if (water && key === "sunset") {
+        const rgba = await p.evaluate(() => window.horizon());
+        assert.ok(rgba[0] > 200 && rgba[3] === 255 && rgba[7] === 255);
+        for (let i = 0; i < 3; i++)
+          assert.ok(Math.abs(rgba[i] - rgba[i + 4]) <= 2, JSON.stringify(rgba));
+        frame.horizon = rgba;
+      }
       if (variant === "grove" && key === "cascade") {
         frame.visibleStones = await p.evaluate(() => window.visibleStones());
         assert.ok(

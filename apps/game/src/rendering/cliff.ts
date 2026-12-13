@@ -566,13 +566,13 @@ export function createCliff(
         0.99,
         1.32 + h,
         0.96,
-        j * 0.12,
+        0,
       );
       place(
         stone,
         0x709849,
         lip - 0.02,
-        h / 2 - 0.03,
+        h / 2 - 0.08,
         mid - 3.8 + j * 0.626,
         0.94,
         0.24,

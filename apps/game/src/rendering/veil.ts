@@ -70,7 +70,7 @@ export function paintVeil(scene: Scene, air: Atmosphere, high: boolean) {
    vec3 distant=mix(vec3(.22,.31,.62),vec3(1.,.86,.84),smoothstep(.27,.72,rear));
    vec3 bank=mix(vec3(.46,.51,.84),vec3(1.,.97,.91),smoothstep(.31,.66,nearBank-rim*.9));
    vec3 veil=mix(distant,bank,smoothstep(.35,.53,nearBank));
-   sky=mix(dawn,veil,smoothstep(.018,.21,-y));
+   sky=mix(sky,veil,smoothstep(.018,.21,-y));
   }
   gl_FragColor=vec4(sky,1.);
   #include <colorspace_fragment>
