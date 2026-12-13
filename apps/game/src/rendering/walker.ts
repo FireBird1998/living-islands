@@ -7,7 +7,7 @@ import {
 } from "three";
 
 // Temporary articulated scale figure. Its feet sit at the controller's origin.
-export function makeWalker() {
+export function makeWalker(explorer = false) {
   const root = new Group();
   const round = new SphereGeometry(0.5, 12, 8);
   const box = new BoxGeometry();
@@ -39,16 +39,37 @@ export function makeWalker() {
     mesh.castShadow = true;
     parent.add(mesh);
   }
+  const pack = new MeshStandardMaterial({ color: 0x136464 });
   const torso = new Group();
   root.add(torso);
   part(torso, coat, 0, 0.64, 0, 0.58, 0.69, 0.46);
-  part(torso, yellow, 0, 1.08, 0, 0.67, 0.64, 0.63);
-  part(torso, dark, 0, 1.05, -0.17, 0.54, 0.43, 0.36);
+  if (explorer) {
+    part(torso, leather, 0, 1.01, 0, 0.23, 0.28, 0.23);
+    part(torso, pale, 0, 1.17, -0.04, 0.38, 0.38, 0.36);
+    part(torso, leather, 0, 1.25, 0.035, 0.45, 0.34, 0.42);
+    for (const side of [-1, 1]) {
+      part(torso, dark, side * 0.073, 1.17, -0.205, 0.038, 0.063, 0.035);
+      part(torso, leather, side * 0.126, 1.29, 0.02, 0.23, 0.21, 0.42);
+    }
+    part(torso, coat, 0, 0.62, 0.16, 0.7, 0.76, 0.34);
+  } else part(torso, yellow, 0, 1.08, 0, 0.67, 0.64, 0.63);
+  if (!explorer) part(torso, dark, 0, 1.05, -0.17, 0.54, 0.43, 0.36);
   part(torso, coat, 0, 0.88, 0, 0.65, 0.16, 0.6);
-  part(torso, leather, 0, 0.66, 0.24, 0.38, 0.4, 0.19, box);
-  part(torso, yellow, 0, 0.72, 0.345, 0.12, 0.1, 0.03, box);
+  part(
+    torso,
+    explorer ? pack : leather,
+    0,
+    0.66,
+    explorer ? 0.35 : 0.24,
+    0.38,
+    0.4,
+    0.19,
+    box,
+  );
+  part(torso, yellow, 0, 0.72, explorer ? 0.45 : 0.345, 0.12, 0.1, 0.03, box);
   const limbs = [-1, 1].map((side) => {
-    part(torso, pale, side * 0.095, 1.08, -0.344, 0.052, 0.095, 0.046);
+    if (!explorer)
+      part(torso, pale, side * 0.095, 1.08, -0.344, 0.052, 0.095, 0.046);
     const arm = new Group();
     arm.position.set(side * 0.282, 0.8, 0);
     torso.add(arm);
@@ -76,7 +97,16 @@ export function makeWalker() {
     },
     dispose() {
       root.removeFromParent();
-      for (const resource of [box, round, coat, dark, yellow, leather, pale])
+      for (const resource of [
+        box,
+        round,
+        coat,
+        dark,
+        yellow,
+        leather,
+        pale,
+        pack,
+      ])
         resource.dispose();
     },
   };

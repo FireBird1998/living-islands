@@ -1,6 +1,7 @@
-import { MathUtils, Raycaster, Vector3 } from "three";
+import { Box3, MathUtils, Raycaster, Vector3 } from "three";
 import type { mountViewport } from "../rendering/viewport";
 import { makeWalker } from "../rendering/walker";
+import type { CliffLayout } from "../simulation/cliff-layout";
 import { type Pose, physicsReady } from "../simulation/controller";
 import { FixedSession, type Step } from "../simulation/fixed-session";
 import { createMotion } from "../simulation/motion";
@@ -13,12 +14,26 @@ export function startCourse(
   view: NonNullable<ReturnType<typeof mountViewport>>,
   scenario: Scenario,
   pause: HTMLButtonElement,
+  cliff?: CliffLayout,
 ) {
   const { canvas, scene, camera, cameraMount } = view;
   const session = new FixedSession(crypto.randomUUID(), scenario);
-  const motion = createMotion(scenario);
-  const walker = makeWalker();
-  const obstacles = scene.children.filter((child) => child !== cameraMount);
+  const motion = createMotion(scenario, cliff?.solids);
+  const walker = makeWalker(!!cliff);
+  if (cliff) {
+    camera.fov = 48;
+    camera.updateProjectionMatrix();
+  }
+  const obstacles = scene.children.filter(
+    (child) => child !== cameraMount && (!cliff || child.userData.occludes),
+  );
+  const volumes = cliff
+    ? obstacles.map((mesh) => ({
+        mesh,
+        bounds: new Box3().setFromObject(mesh).expandByScalar(0.72),
+      }))
+    : [];
+  const eye = new Vector3();
   scene.add(walker.root);
   const controls = bindControls(session, canvas, pause, motion.clear);
   let current = motion.pose(),
@@ -47,8 +62,9 @@ export function startCourse(
     walker.animate(distance, p.grounded);
     cameraMount.position.copy(pos);
     cameraMount.rotation.y = motion.yaw;
-    camera.position.set(0, 4.2, 7.2);
-    target.copy(pos).y += 1.04;
+    if (cliff) camera.position.set(0, 2.65, 5.6);
+    else camera.position.set(0, 4.2, 7.2);
+    target.copy(pos).y += cliff ? 1.65 : 1.04;
     camera.lookAt(target);
     camera.getWorldPosition(direction).sub(target);
     // Remove geometry between the camera and the figure from this view.
@@ -56,8 +72,13 @@ export function startCourse(
     ray.set(target, direction.normalize());
     for (const mesh of hidden) mesh.visible = true;
     hidden = new Set(
-      ray.intersectObjects(obstacles, false).map((hit) => hit.object),
+      ray
+        .intersectObjects(obstacles, !!cliff)
+        .map((hit) => (cliff ? (hit.object.parent ?? hit.object) : hit.object)),
     );
+    camera.getWorldPosition(eye);
+    for (const { mesh, bounds } of volumes)
+      if (bounds.containsPoint(eye)) hidden.add(mesh);
     for (const mesh of hidden) mesh.visible = false;
   }
   let droppedTicks = 0;

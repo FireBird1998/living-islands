@@ -1,9 +1,10 @@
+import type { Solid } from "./cliff-layout.ts";
 import { createController } from "./controller.ts";
 import { type Step, tickRate } from "./fixed-session.ts";
 import type { Scenario } from "./scenario.ts";
 
-export function createMotion(scenario: Scenario) {
-  const controller = createController(scenario);
+export function createMotion(scenario: Scenario, solids?: readonly Solid[]) {
+  const controller = createController(scenario, solids);
   const held = new Map<string, number>();
   let yaw = 0;
   const value = (action: string) => held.get(action) ?? 0;

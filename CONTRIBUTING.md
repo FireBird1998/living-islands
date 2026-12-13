@@ -129,3 +129,11 @@ Choose the restored grove, dense woodland or training ground. Changing the scena
 Record the build fingerprint, variant, seed, content revision and run identifier with each trace. The fingerprint hashes the game source, lockfile and workbench markup at page load. Reload after code changes. The run label shows the last eight characters of a fresh fixture UUID. No player profile is needed.
 
 After installing Chromium, run `pnpm test:workbench` for a disposable keyboard and simulated gamepad session. Inspect the recording, screenshots and reset trace under `.workspace/l03/`. The test compares a synthetic profile byte for byte and detects storage access. Run `pnpm test` for late callback and production exclusion checks.
+
+## Walk the First Light blockout
+
+With `pnpm dev` running, choose either First Light fixture in the workbench and follow **Walk the cliff route**. This opens a fresh 3D session with the selected variant and seed. You can also open `/cliff.html?seed=42` directly. Use WASD, arrow keys or drag to turn, Space to jump and Escape to pause. The browser Back action or Workbench link leaves the walk.
+
+Follow the flowers to the bridge, then pass the cottage on the left. Turn right toward the falls, follow the path to the outlook and return to the ridge. The deck is 3 m wide and 8 m long. Both side rails block walking. A fall returns the explorer to the ridge. Add `&dense` for the second forest count, or `&blocked` for the deliberate crossing barrier. The scenery and static companion marker are scale proxies. The workbench and cliff page stay out of the production build.
+
+After browser setup, run `pnpm test:cliff`. The default uses Playwright Chromium. Use `LOCAL_CHROME=1 pnpm test:cliff` to select installed Chrome with GPU acceleration. The test follows the authored waypoints using keyboard events and checks the barrier separately. Inspect `.workspace/l04/` for the uninterrupted round trip followed by the blocked pass, screenshots, sampled stops and a top-down plot of observed movement. The test traces the walk through `?trace` and never writes player data. Run `pnpm test` for headless Rapier checks of both rails, a fall and the return trip.
