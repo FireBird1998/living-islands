@@ -1,0 +1,185 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { arch, cpus, platform, release } from "node:os";
+import { chromium } from "playwright";
+import { createServer } from "vite";
+import { cliffLayout } from "../src/simulation/cliff-layout.ts";
+import { activateFirstLight } from "../src/world/first-light.ts";
+
+const source = await readFile("src/fixtures/first-light.openui", "utf8");
+const scene = activateFirstLight(null, source, 0).active.scenario;
+const layout = cliffLayout(scene);
+const dir = "../../.workspace/l04";
+await mkdir(dir, { recursive: true });
+const server = await createServer({ server: { host: "127.0.0.1", port: 0 } });
+let browser;
+try {
+  await server.listen();
+  browser = await chromium.launch(
+    process.env.LOCAL_CHROME
+      ? { channel: "chrome", args: ["--enable-gpu"] }
+      : { args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] },
+  );
+  const viewport = { width: 1280, height: 720 };
+  const page = await browser.newPage({
+    viewport,
+    recordVideo: { dir, size: viewport },
+  });
+  const errors = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+  page.on("console", (msg) => {
+    if (msg.type() === "error") errors.push(msg.text());
+  });
+  page.on("response", (r) => {
+    if (r.status() >= 400) errors.push(r.url());
+  });
+  const canvas = page.locator("canvas[data-pose]");
+  const read = () =>
+    canvas.evaluate((canvas) => JSON.parse(canvas.dataset.pose));
+  const shot = (name) => page.screenshot({ path: `${dir}/${name}.png` });
+  const trace = [],
+    sampled = [];
+  let recording = true;
+  const held = new Set();
+  async function steer(keys) {
+    for (const key of held)
+      if (!keys.includes(key)) {
+        await page.keyboard.up(key);
+        held.delete(key);
+      }
+    for (const key of keys)
+      if (!held.has(key)) {
+        await page.keyboard.down(key);
+        held.add(key);
+      }
+  }
+  async function walk(x, z, barrier = false) {
+    const stop = Date.now() + 12500;
+    let pose;
+    const start = (await read()).tick;
+    while (Date.now() < stop) {
+      pose = await read();
+      if (recording) sampled.push(pose);
+      assert.equal(pose.returns, 0);
+      const dx = x - pose.x,
+        dz = z - pose.z;
+      if (Math.hypot(dx, dz) < 0.34) break;
+      if (barrier && pose.tick - start > 155) break;
+      const keys = [];
+      if (Math.abs(dx) > 0.2) keys.push(dx < 0 ? "a" : "d");
+      if (Math.abs(dz) > 0.2) keys.push(dz < 0 ? "w" : "s");
+      await steer(keys);
+      await page.waitForTimeout(32);
+    }
+    await steer([]);
+    trace.push({ x, z, pose, barrier });
+    console.log(x, z, pose.x.toFixed(2), pose.z.toFixed(2), pose.tick);
+    if (barrier) {
+      assert.ok(
+        pose.z > -17 && pose.z < -16 && pose.tick - start > 155,
+        JSON.stringify(pose),
+      );
+    } else
+      assert.ok(
+        Math.hypot(x - pose.x, z - pose.z) < 0.34,
+        JSON.stringify(pose),
+      );
+  }
+  const url = `${server.resolvedUrls.local[0]}cliff.html?trace&scale`;
+  const buildPage = await page.request.get(
+    `${server.resolvedUrls.local[0]}workbench.html`,
+  );
+  const build = (await buildPage.text()).match(
+    /id="build">([a-f0-9]{12})</,
+  )?.[1];
+  assert.ok(build);
+  const commit = execFileSync("git", ["rev-parse", "HEAD"], {
+    encoding: "utf8",
+  }).trim();
+  await page.goto(url);
+  await canvas.waitFor({ timeout: 20000 });
+  await page.waitForTimeout(500);
+  const renderer = await canvas.evaluate((node) => {
+    const gl = node.getContext("webgl2");
+    const ext = gl.getExtension("WEBGL_debug_renderer_info");
+    return ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : "undisclosed";
+  });
+  await shot("ridge");
+  const route = layout.trail.slice(1);
+  const stops = new Map([
+    [1, "flowers"],
+    [5, "bridge"],
+    [6, "cottage"],
+    [9, "falls"],
+    [10, "outlook"],
+  ]);
+  for (const [i, [x, z]] of route.entries()) {
+    await walk(x, z);
+    if (stops.has(i)) await shot(stops.get(i));
+  }
+  await page.waitForTimeout(650);
+  for (const [x, z] of route.slice().reverse()) await walk(x, z);
+  await shot("return");
+  console.log("Uninterrupted return complete");
+  recording = false;
+  await page.goto(`${url}&blocked`);
+  await canvas.waitFor();
+  await walk(1, -14);
+  await walk(1, -21, true);
+  await shot("blocked");
+  assert.deepEqual(errors, []);
+  await writeFile(
+    `${dir}/walk.json`,
+    JSON.stringify(
+      {
+        commit,
+        build,
+        machine: cpus()[0].model,
+        os: [platform(), release(), arch()].join(" "),
+        mode: process.env.LOCAL_CHROME
+          ? "Chrome with GPU enabled"
+          : "Chromium with SwiftShader",
+        renderer,
+        scaleStudy: true,
+        browser: browser.version(),
+        seed: scene.seed,
+        revision: scene.contentRevision,
+        viewport,
+        trace,
+      },
+      null,
+      2,
+    ),
+  );
+  // Plot the observed positions, not the authored route.
+  const points = sampled.map(({ x, z }) => `${x},${z}`).join(" ");
+  const palette = {
+    bank: "#598063",
+    deck: "#ffc56d",
+    rail: "#744826",
+    trunk: "#1a463d",
+    cottage: "#1e4046",
+    wheel: "#945933",
+    cascade: "#60b8ca",
+  };
+  const blocks = layout.solids.map(
+    ({ kind, x, z, w, d }) =>
+      `<rect x="${x - w / 2}" y="${z - d / 2}" width="${w}" height="${d}" fill="${palette[kind]}"/>`,
+  );
+  const labels = Object.values(scene.landmarks).map(
+    ({ id, position: [x, , z] }) =>
+      `<circle cx="${x}" cy="${z}" r=".34" fill="#fff2bd"/><text x="${x + 0.6}" y="${z - 0.25}">${id}</text>`,
+  );
+  await writeFile(
+    `${dir}/path.svg`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="920" viewBox="-21 -48 46 56"><rect x="-21" y="-48" width="46" height="56" fill="#122b34"/><g font-family="system-ui" font-size="1" fill="white"><text x="-18" y="-44" font-size="1.7">First Light · Recorded walk · Seed ${scene.seed}</text>${blocks.join("")}<polyline fill="none" stroke="#fff09b" stroke-width=".18" points="${points}"/>${labels.join("")}</g></svg>`,
+  );
+  const video = page.video();
+  await page.close();
+  await video.saveAs(`${dir}/walk.webm`);
+  await video.delete();
+} finally {
+  await browser?.close();
+  await server.close();
+}

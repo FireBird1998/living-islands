@@ -1,3 +1,4 @@
+import { cliffLayout } from "../simulation/cliff-layout.ts";
 import type { Entity, Scenario } from "../simulation/scenario.ts";
 import { type ActiveFixture, activate, readScene } from "./static-scene.ts";
 
@@ -36,11 +37,13 @@ function compile(program: string): FirstLight {
   const forest = indexOf("Forest");
   const count = calls[forest].count;
   if (count === undefined) throw new Error("Forest: missing tree count");
-  return Object.freeze({
+  const projection = Object.freeze({
     ...scenario,
     landmarks: Object.freeze(landmarks),
     forest: Object.freeze({ ...scenario.entities[forest], count }),
   });
+  cliffLayout(projection);
+  return projection;
 }
 
 export function activateFirstLight(

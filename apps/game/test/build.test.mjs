@@ -13,11 +13,11 @@ test("the production page references a bundled entry and local styles", async ()
 
   assert.ok(page && entry && styles);
   for (const file of output) {
-    assert.doesNotMatch(file.fileName, /workbench/i);
+    assert.doesNotMatch(file.fileName, /workbench|cliff/i);
     if (file.type === "chunk")
       assert.doesNotMatch(
         file.code,
-        /Developer workbench|Restored grove|Dense woodland/,
+        /Developer workbench|Restored grove|Dense woodland|Blocked crossing/,
       );
   }
   assert.ok(page.source.includes(`src="/${entry.fileName}"`));

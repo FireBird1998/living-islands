@@ -70,6 +70,10 @@ function refresh() {
   pause.textContent = runner.phase === "paused" ? "Resume" : "Pause";
   for (const [i, btn] of buttons.entries())
     btn.setAttribute("aria-pressed", String(i === index));
+  const walk = element<HTMLAnchorElement>("walk");
+  walk.style.display =
+    valid && scene?.id === "first-light" ? "inline-block" : "none";
+  walk.href = `/cliff.html?seed=${seed.valueAsNumber}${index === 1 ? "&dense" : ""}`;
   const svg = element<SVGSVGElement>("map");
   if (valid && scene)
     drawMap(svg, scene, session?.scenario.seed ?? seed.valueAsNumber);

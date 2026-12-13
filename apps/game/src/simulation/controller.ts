@@ -1,4 +1,5 @@
 import RAPIER from "@dimforge/rapier3d-compat";
+import type { Solid } from "./cliff-layout.ts";
 import { archParts, floor, trees } from "./course.ts";
 import { tickRate } from "./fixed-session.ts";
 import type { Scenario } from "./scenario.ts";
@@ -7,39 +8,54 @@ export const physicsReady = RAPIER.init();
 const dt = 1 / tickRate;
 const centreHeight = 0.68;
 
-export function createController(scenario: Scenario) {
+export function createController(
+  scenario: Scenario,
+  solids?: readonly Solid[],
+) {
   const spawn = scenario.entities.find((e) => e.kind === "spawn");
   if (!spawn) throw new Error("Missing safe spawn");
   const [x, y, z] = spawn.position;
   const home = { x, y: y + centreHeight + 0.015, z };
   const world = new RAPIER.World({ x: 0, y: -18, z: 0 });
   world.timestep = dt;
-  // Same twelve-sided ledge as the visible mesh.
-  const vertices = [];
-  for (let i = 0; i < floor.sides; i++) {
-    const a = (i * 2 * Math.PI) / floor.sides;
-    for (const h of [0, -floor.depth])
-      vertices.push(floor.radius * Math.sin(a), h, floor.radius * Math.cos(a));
-  }
-  const platform = RAPIER.ColliderDesc.convexHull(new Float32Array(vertices));
-  if (!platform) throw new Error("Invalid platform");
-  world.createCollider(platform);
-  for (const entity of scenario.entities) {
-    if (entity.kind !== "landmark") continue;
-    for (const part of archParts(entity.position)) {
+  if (solids) {
+    for (const { x, y, z, w, h, d } of solids) {
       world.createCollider(
-        RAPIER.ColliderDesc.cuboid(
-          part.w / 2,
-          part.h / 2,
-          part.d / 2,
-        ).setTranslation(part.x, part.y, part.z),
+        RAPIER.ColliderDesc.cuboid(w / 2, h / 2, d / 2).setTranslation(x, y, z),
       );
     }
-  }
-  for (const [x, z, h] of trees) {
-    world.createCollider(
-      RAPIER.ColliderDesc.cylinder(h / 2, 0.15).setTranslation(x, h / 2, z),
-    );
+  } else {
+    // Same twelve-sided ledge as the visible mesh.
+    const vertices = [];
+    for (let i = 0; i < floor.sides; i++) {
+      const a = (i * 2 * Math.PI) / floor.sides;
+      for (const h of [0, -floor.depth])
+        vertices.push(
+          floor.radius * Math.sin(a),
+          h,
+          floor.radius * Math.cos(a),
+        );
+    }
+    const platform = RAPIER.ColliderDesc.convexHull(new Float32Array(vertices));
+    if (!platform) throw new Error("Invalid platform");
+    world.createCollider(platform);
+    for (const entity of scenario.entities) {
+      if (entity.kind !== "landmark") continue;
+      for (const part of archParts(entity.position)) {
+        world.createCollider(
+          RAPIER.ColliderDesc.cuboid(
+            part.w / 2,
+            part.h / 2,
+            part.d / 2,
+          ).setTranslation(part.x, part.y, part.z),
+        );
+      }
+    }
+    for (const [x, z, h] of trees) {
+      world.createCollider(
+        RAPIER.ColliderDesc.cylinder(h / 2, 0.15).setTranslation(x, h / 2, z),
+      );
+    }
   }
   const body = world.createRigidBody(
     RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(
