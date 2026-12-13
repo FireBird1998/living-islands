@@ -1,4 +1,5 @@
 import type { FixedSession } from "../simulation/fixed-session";
+import { readPad } from "./gamepad";
 
 const keys: Record<string, string> = {
   KeyW: "forward",
@@ -95,17 +96,6 @@ export function bindControls(
     { signal },
   );
   if (inactive()) pause(true);
-  function readPad() {
-    try {
-      return Array.from(navigator.getGamepads?.() ?? []).find(
-        (p) => p?.connected,
-      );
-    } catch (error) {
-      if (error instanceof DOMException && error.name === "SecurityError")
-        return null;
-      throw error;
-    }
-  }
   function poll() {
     const device = readPad();
     const menu = device?.buttons[9]?.pressed ?? false;

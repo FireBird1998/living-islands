@@ -63,13 +63,13 @@ try {
     await page.locator(`#phase[data-state="${phase}"]`).waitFor();
     const step = await page.evaluate(() =>
       Object.fromEntries(
-        ["description", "activeSeed", "run", "phase", "tick"].map((id) => [
-          id,
-          document.getElementById(id).textContent,
-        ]),
+        ["description", "activeSeed", "revision", "run", "phase", "tick"].map(
+          (id) => [id, document.getElementById(id).textContent],
+        ),
       ),
     );
     assert.equal(step.phase, phase);
+    assert.equal(step.revision, "1");
     trace.push({ action, ...step });
     return step;
   }
@@ -116,6 +116,11 @@ try {
   await key("ArrowRight");
   assert.equal((await snapshot("switch", "ready")).run, "—");
   assert.equal(await text("description"), "Dense woodland");
+  assert.match(await text("map"), /64 trees/);
+  await pad(0);
+  await snapshot("dense start", "running");
+  await pad(2);
+  await snapshot("dense reset", "running");
   assert.match(await text("map"), /64 trees/);
   await pad(15);
   assert.equal(await text("title"), "Training ground");

@@ -1,3 +1,4 @@
+import { readPad } from "../play/gamepad";
 import "./style.css";
 import standard from "../fixtures/first-light.openui?raw";
 import dense from "../fixtures/first-light-dense.openui?raw";
@@ -55,6 +56,7 @@ function refresh() {
   element("run").textContent = session?.id.slice(-8) ?? "—";
   element("title").textContent = fixture.title;
   element("description").textContent = fixture.variant;
+  const scene = session?.scenario ?? fixture.result.active?.scenario;
   const valid = seed.validity.valid;
   element("activeSeed").textContent = valid ? seed.value : "—";
   element("error").textContent = !fixture.result.accepted
@@ -62,17 +64,15 @@ function refresh() {
     : valid
       ? ""
       : "Enter a whole number from 0 to 4294967295.";
-  element("revision").textContent = String(
-    fixture.result.active?.scenario.contentRevision ?? "—",
-  );
+  element("revision").textContent = String(scene?.contentRevision ?? "—");
   start.disabled = !!session || !valid || !fixture.result.accepted;
   pause.disabled = reset.disabled = abort.disabled = !session;
   pause.textContent = runner.phase === "paused" ? "Resume" : "Pause";
   for (const [i, btn] of buttons.entries())
     btn.setAttribute("aria-pressed", String(i === index));
   const svg = element<SVGSVGElement>("map");
-  if (valid && fixture.result.accepted)
-    drawMap(svg, fixture.result.active.scenario, seed.valueAsNumber);
+  if (valid && scene)
+    drawMap(svg, scene, session?.scenario.seed ?? seed.valueAsNumber);
   else svg.replaceChildren();
 }
 
@@ -162,17 +162,7 @@ const actions = new Map<number, () => void>([
 let held = true;
 let polling = 0;
 function poll() {
-  let pad: Gamepad | undefined | null;
-  if (!inactive()) {
-    try {
-      pad = Array.from(navigator.getGamepads?.() ?? []).find(
-        (p) => p?.connected,
-      );
-    } catch (error) {
-      if (!(error instanceof DOMException && error.name === "SecurityError"))
-        throw error;
-    }
-  }
+  const pad = inactive() ? null : readPad();
   const pressed = Array.from(actions.keys()).find(
     (i) => pad?.buttons[i]?.pressed,
   );
