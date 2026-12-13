@@ -1,0 +1,8 @@
+root = FirstLight("first-light", 42, 1, [ridge, flowers, crossing, mill, cascade, vista, woods])
+ridge = Spawn("ridge", 0, 0)
+flowers = Observation("flower-patch", -3, -9)
+crossing = Bridge("footbridge", 1, -17)
+mill = Cottage("mill-house", 7, -26)
+cascade = Waterfall("falls", 12, -29)
+vista = Lookout("outlook", 9, -38)
+woods = Forest("woodland", -11, -24, 32)
