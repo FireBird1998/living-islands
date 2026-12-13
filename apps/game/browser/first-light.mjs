@@ -99,6 +99,10 @@ export async function firstLight({
   assert.ok(
     bank.visitor && bank.wheel < first.wheel - 1 && bank.discoveries === 1,
   );
+  assert.ok(
+    Math.abs(bank.companion.x - bank.x) > 0.94 &&
+      bank.companion.clip === "Wait",
+  );
   assert.ok(bank.sound.grass > 10 && bank.sound.wood > 4);
   assert.ok(sampled.some((p) => p.reach < 5.5 || p.hidden > 0));
   assert.ok(sampled.some((p) => p.contact));
@@ -141,6 +145,9 @@ export async function firstLight({
   );
   assert.ok(
     Math.hypot(end.companion.x - end.x, end.companion.z - end.z) < 1.65,
+  );
+  assert.ok(
+    Math.abs(end.companion.x - end.x) > 0.94 && end.companion.clip === "Wait",
   );
   assert.ok(trace.every((point) => !point.pose.returns));
   const manifest = [];

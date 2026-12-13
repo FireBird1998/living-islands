@@ -20,6 +20,7 @@ export function createCompanion(layout: CliffLayout) {
   const safe = footing(layout),
     plan = routePlanner(layout);
   const [bx, , bz] = layout.source.landmarks.Bridge.position;
+  const [vistaX, , vistaZ] = layout.source.landmarks.Lookout.position;
   let lane = 0;
   const [sx, sz] = layout.trail[1];
   const patch = layout.source.landmarks.Observation.position;
@@ -114,10 +115,26 @@ export function createCompanion(layout: CliffLayout) {
             z: player.z,
           }
         : player;
-      const next =
-        still || (curious && examined)
-          ? undefined
-          : plan(point, curious ? visit : goal);
+      // Walk up alongside a resting explorer at the outlook. The default
+      // trailing position would put Lumi behind the journal prompt.
+      const beside = {
+        x: player.x + (point.x < player.x ? -1.17 : 1.17),
+        z: player.z + 0.1,
+      };
+      const settling =
+        !dir &&
+        gap <= 1.85 &&
+        Math.hypot(player.x - vistaX, player.z - vistaZ) < 3.6 &&
+        !crossing &&
+        !curious &&
+        state !== "look-back" &&
+        safe(beside.x, beside.z);
+      let next: Point | undefined;
+      if (settling) {
+        if (distance(point, beside) > 0.1) next = plan(point, beside);
+        state = next ? "rejoin" : "wait";
+      } else if (!still && !(curious && examined))
+        next = plan(point, curious ? visit : goal);
       const target = next ?? (curious ? plant : player);
       const turn = Math.atan2(target.x - point.x, target.z - point.z) - heading;
       heading += Math.max(
@@ -125,8 +142,13 @@ export function createCompanion(layout: CliffLayout) {
         Math.min(0.16, Math.atan2(Math.sin(turn), Math.cos(turn))),
       );
       if (next) {
-        const speed =
-          state === "rejoin" ? 7.35 : curious ? 4.8 : Math.min(6.6, 2 + gap);
+        const speed = settling
+          ? 2.4
+          : state === "rejoin"
+            ? 7.35
+            : curious
+              ? 4.8
+              : Math.min(6.6, 2 + gap);
         const range = distance(point, next),
           step = Math.min(range, speed / tickRate);
         const p = {

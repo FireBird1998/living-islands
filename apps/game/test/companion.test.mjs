@@ -204,3 +204,18 @@ test("a detour beside either bridge approach keeps Lumi with the explorer", () =
     }
   }
 });
+
+test("Lumi settles beside the explorer at the outlook and follows them away", () => {
+  const h = harness(cliffLayout(scene));
+  const vista = { x: 9, z: -38 };
+  const resting = h.move(vista, 720);
+  assert.equal(resting.clip, "Wait");
+  assert.ok(
+    Math.abs(resting.x - vista.x) > 1 && distance(resting, vista) < 1.5,
+  );
+  const still = h.move(vista, 120);
+  assert.equal(still.travelled, resting.travelled);
+  assert.equal(still.clip, "Wait");
+  const back = { x: 10, z: -31 };
+  assert.ok(distance(h.move(back, 150), back) < 1.5);
+});
