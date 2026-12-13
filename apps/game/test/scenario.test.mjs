@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import valid from "../src/fixtures/training-ground.json" with { type: "json" };
 import {
   checkRevision,
   createSession,
   decodeScenario,
 } from "../src/simulation/scenario.ts";
 import invalid from "./fixtures/duplicate-id.json" with { type: "json" };
-import valid from "./fixtures/training-ground.json" with { type: "json" };
 
 test("a given seed and revision decode to identical, detached records", () => {
   const copy = structuredClone(valid);

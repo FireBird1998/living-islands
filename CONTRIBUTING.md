@@ -30,14 +30,28 @@ pnpm check
 pnpm build
 ```
 
-Use `pnpm dev` for the development server. Open the local URL Vite prints and check for **Development build** under Living Islands. Stop it with Ctrl+C. After building, run `pnpm preview` and check for **Production build** at the new URL. A page stuck on “Loading app…” means the entry script failed to run.
+Use `pnpm dev` for the development server. Open the local URL Vite prints and check for **Development build** beside the training ground. Stop it with Ctrl+C. After building, run `pnpm preview` and check for **Production build** at the new URL. A page stuck on “Loading app…” means the entry script failed to run.
 
 | Command          | What it checks                                                                     |
 | ---------------- | ---------------------------------------------------------------------------------- |
 | `pnpm lint`      | Biome checks source formatting, imports and lint rules.                            |
 | `pnpm typecheck` | TypeScript checks `apps/game/src` without emitting files.                          |
-| `pnpm test`      | Node's test runner builds the app in memory and checks its local asset references. |
+| `pnpm test`      | Check bundled assets and validate scenarios with Node’s test runner. |
 | `pnpm check`     | Lint, type checking and tests in order.                                            |
 | `pnpm build`     | Type checking followed by the Vite production build in `apps/game/dist`.           |
 
 Commit dependency changes together with `pnpm-lock.yaml`. Keep installed dependencies, build output and local setup files out of version control.
+
+## Check the Classic viewport
+
+The training ground uses seed 42 and content revision 1. Its stone arch marks the landmark and the round pad marks the spawn. The viewport uses WebGL 2. If graphics are unavailable, the page explains how to retry. Press Enter on **Retry graphics** after graphics become available. **Restart scene** creates a fresh viewport.
+
+After installing dependencies, run these commands from the repository root.
+
+```sh
+pnpm --filter @living-islands/game exec playwright install chromium --only-shell
+pnpm build
+pnpm test:browser
+```
+
+The browser test serves the production build on loopback. It uses Chromium with software rendering, simulates unavailable WebGL 2, retries from the keyboard, alternates landscape and portrait across ten restarts, forces context loss and recovers. It checks draw calls, canvas replacement, live contexts and resize and context listener counts. Screenshots, logs when redirected and real browser video belong in the ignored `.workspace/f03/` folder. These runs do not measure hardware performance.
