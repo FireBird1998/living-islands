@@ -25,6 +25,19 @@
   box-shadow: -5px 0 24px #13292125;
   color-scheme: dark;
 }
+#journey a {
+  display: inline-block;
+  margin-right: 1rem;
+}
+#journey a[hidden] {
+  display: none;
+}
+#journey[data-result="failed"] pre {
+  color: #ffc08c;
+}
+#journey[data-result="passed"] pre {
+  color: #aef5c3;
+}
 #inspector header,
 #inspector footer,
 #inspector .facts {
@@ -33,6 +46,19 @@
   justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
+}
+#journey a {
+  display: inline-block;
+  margin-right: 1rem;
+}
+#journey a[hidden] {
+  display: none;
+}
+#journey[data-result="failed"] pre {
+  color: #ffc08c;
+}
+#journey[data-result="passed"] pre {
+  color: #aef5c3;
 }
 #inspector header,
 #inspector .facts,
