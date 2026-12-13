@@ -67,6 +67,13 @@ export function bindControls(
   }
   function keyboard(event: KeyboardEvent) {
     const down = event.type === "keydown";
+    if (
+      import.meta.env.DEV &&
+      down &&
+      event.target instanceof HTMLElement &&
+      event.target.closest("#inspector")
+    )
+      return;
     if (down && (event.altKey || event.metaKey || event.ctrlKey)) return;
     if (inactive() && down) return;
     if (journal?.key(event) || panel?.key(event)) return;

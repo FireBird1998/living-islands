@@ -1,0 +1,144 @@
+.inspecting {
+  --dock: clamp(350px, 31vw, 460px);
+}
+.inspecting main,
+.inspecting nav {
+  right: var(--dock);
+}
+.inspecting nav {
+  margin-right: 16px;
+}
+.inspecting .field-hud {
+  width: calc(100% - var(--dock));
+}
+#inspector {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: var(--dock);
+  overflow: auto;
+  scrollbar-gutter: stable;
+  background: #102626;
+  color: #fbf3db;
+  padding: 20px;
+  font: 14px / 1.45 system-ui;
+  box-shadow: -5px 0 24px #13292125;
+  color-scheme: dark;
+}
+#inspector header,
+#inspector footer,
+#inspector .facts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#inspector header,
+#inspector .facts,
+#inspector h2,
+#inspector label {
+  font: 600 11px / 1.4 system-ui;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #acd4c7;
+}
+#inspector a {
+  background: transparent;
+  padding: 0;
+  color: #ffd291;
+}
+#inspector h1 {
+  margin: 13px 0 16px;
+  font:
+    normal 29px Georgia,
+    serif;
+}
+#inspector section {
+  border-top: 1px solid #345754;
+  padding: 13px 0;
+}
+#inspector h2,
+#inspector label {
+  margin: 0 0 9px;
+  display: block;
+}
+#inspector pre,
+#inspector p,
+#inspector b {
+  font:
+    13px / 1.6 ui-monospace,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#inspector b {
+  display: block;
+  font-size: 17px;
+  color: #fff6d5;
+}
+#inspector p {
+  color: #a9c8bf;
+  margin: 5px 0 13px;
+}
+#inspector pre {
+  margin: 6px 0 0;
+  max-height: 8em;
+  overflow: auto;
+}
+#inspector #collision {
+  color: #eac897;
+}
+#inspector textarea,
+#inspector select {
+  font:
+    13px / 1.55 ui-monospace,
+    monospace;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  background: #091c1e;
+  color: #e8f4e6;
+  border: 1px solid #476862;
+  border-radius: 8px;
+  padding: 8px;
+}
+#inspector textarea {
+  resize: vertical;
+  min-height: 6em;
+}
+#inspector button {
+  border-radius: 9px;
+  background: #25504d;
+}
+#inspector button:disabled {
+  opacity: 0.6;
+}
+#inspector #apply {
+  background: #ffce84;
+  color: #102626;
+  font-weight: 650;
+}
+#inspector #diagnostic {
+  color: #ffb495;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 780px) {
+  .inspecting main {
+    right: 0;
+    bottom: 42dvh;
+  }
+  .inspecting nav {
+    right: 0;
+  }
+  .inspecting .field-hud {
+    bottom: 44dvh;
+    width: 100%;
+  }
+  #inspector {
+    inset: auto 0 0;
+    width: 100%;
+    height: 42dvh;
+  }
+}

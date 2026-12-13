@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="icon" href="data:,">
     <title>Workbench · Living Islands</title>
     <script type="module" src="/src/workbench/main.ts"></script>
   </head>
@@ -20,7 +21,7 @@
         <div class="seed"><button type="button" id="less" aria-label="Decrease seed">−</button><input type="number" min="0" max="4294967295" step="1" required id="seed"><button type="button" id="more" aria-label="Increase seed">+</button></div>
         <p id="error" role="alert"></p>
         <div class="controls"><button type="button" id="start">Start</button><button type="button" id="pause">Pause</button><button type="button" id="reset">Reset</button><button type="button" id="abort">Abort</button></div>
-        <a id="walk" href="/cliff.html" style="display:inline-block;margin-top:14px;color:#a2ead0">Walk the cliff route →</a><p class="note">Runs stay in memory. Player saves are never opened.</p>
+        <a id="walk" href="/cliff.html" style="display:inline-block;margin-top:14px;color:#a2ead0">Walk the cliff route →</a><a id="inspect" href="/cliff.html?inspect" style="display:inline-block;margin-top:10px;color:#ffce84">Inspect the live scene →</a><p class="note">Runs stay in memory. Player saves are never opened.</p>
       </aside>
       <section aria-label="Fixture preview">
         <div class="heading"><div><p id="description" class="label"></p><h2 id="title">Loading fixture…</h2></div><output id="phase"></output></div>

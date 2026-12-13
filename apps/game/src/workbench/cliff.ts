@@ -9,13 +9,27 @@ import { loadGrove } from "../rendering/grove";
 import { mountViewport } from "../rendering/viewport";
 import { loadVisitor } from "../rendering/visitor";
 import { cliffLayout } from "../simulation/cliff-layout";
+import type { FirstLight } from "../world/first-light";
 import { activateFirstLight } from "../world/first-light";
+import type { ActiveFixture } from "../world/static-scene";
+import { inspector } from "./inspector";
 import { settings } from "./settings";
 
 if (!import.meta.env.DEV) throw new Error("Development only");
 const query = new URLSearchParams(location.search);
 const program = query.has("dense") ? dense : base;
-const fixture = activateFirstLight(null, program, 0);
+const requested = query.get("seed");
+const seed = requested === null ? undefined : Number(requested);
+const fixture = activateFirstLight(
+  null,
+  seed !== undefined && query.has("inspect")
+    ? program.replace(
+        /("first-light",\s*)\d+,/,
+        (_, prefix) => `${prefix + seed},`,
+      )
+    : program,
+  0,
+);
 const message = document.querySelector("output") as HTMLOutputElement;
 const pause = document.querySelector("button") as HTMLButtonElement;
 let retired = false;
@@ -26,12 +40,15 @@ function fail(text: string) {
   pause.hidden = true;
 }
 
-async function start() {
-  if (!fixture.accepted) return fail(fixture.diagnostic);
-  const seed = Number(query.get("seed") ?? fixture.active.scenario.seed);
-  if (!Number.isSafeInteger(seed) || seed < 0 || seed > 0xffffffff)
-    return fail("Choose an integer seed from 0 to 4294967295.");
-  const scene = Object.freeze({ ...fixture.active.scenario, seed });
+let tools: ReturnType<typeof inspector> | undefined;
+async function start(active: ActiveFixture<FirstLight>) {
+  const started = performance.now();
+  dispose?.();
+  pause.hidden = true;
+  message.textContent = "Loading…";
+  const scene = tools
+    ? active.scenario
+    : Object.freeze({ ...active.scenario, seed: seed ?? active.scenario.seed });
   const layout = cliffLayout(scene, query.has("blocked"));
   await physicsReady;
   if (retired) return;
@@ -85,12 +102,14 @@ async function start() {
     "aria-label",
     "First Light cliff, mill and crossing",
   );
+  const panel = settings();
+  panel.inspect = tools?.connect(layout, detail ?? "blockout", started);
   const leave = startCourse(
     view,
     scene,
     pause,
     layout,
-    settings(),
+    panel,
     explorer,
     visitor,
   );
@@ -102,9 +121,22 @@ async function start() {
     dispose = undefined;
   };
 }
-start().catch((error) => fail(String(error)));
+function launch(active: ActiveFixture<FirstLight>) {
+  start(active).catch((error) => fail(String(error)));
+}
+if (
+  seed !== undefined &&
+  (!Number.isSafeInteger(seed) || seed < 0 || seed > 0xffffffff)
+)
+  fail("Choose an integer seed from 0 to 4294967295.");
+else if (!fixture.accepted) fail(fixture.diagnostic);
+else {
+  if (query.has("inspect")) tools = inspector(fixture.active, launch);
+  launch(tools?.fixture ?? fixture.active);
+}
 if (import.meta.hot)
   import.meta.hot.dispose(() => {
+    tools?.dispose();
     retired = true;
     dispose?.();
   });

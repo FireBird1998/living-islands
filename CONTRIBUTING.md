@@ -185,3 +185,13 @@ The cliff study uses a moving scale proxy for the companion. Walk toward the vio
 The fixed-step companion reads the explorer pose and the authored footprint. It takes direct safe segments or searches the bank and deck grid around obstacles. It cannot change player physics. The trace exposes heading, distance travelled, behaviour and requested clip for later rig integration.
 
 Use `pnpm test:companion` after browser setup. Set `LOCAL_CHROME=1` for installed Chrome. Inspect `.workspace/l09/walk.webm`, `walk.json` and the detour, look-back, reversal and crossing frames. The JSON includes the actual sampled explorer and companion poses. Run `pnpm test` for the dense grove, comparison against the same explorer inputs without a companion, blocked crossing and arrival order.
+
+### Inspect the live scene
+
+Start the development server and choose **Inspect the live scene** from a First Light fixture in `/workbench.html`. Select an entity to read its position and collision boxes in metres. The first triple on each solid is width, height and depth. The second gives the centre. Click the scene to return to walking.
+
+The inspector shows the active seed, content revision and activation number. **Apply source** validates the entire OpenUI document. Invalid edits keep the current walk and selection. An accepted edit starts a new walk and increments the activation number. **Reset walk** clears the selection and journal while keeping the last accepted document. **Open scenario** opens the accepted scene in a new tab. The source travels in the link fragment. Keep this link local and use fixture data only.
+
+The readout samples the current session about six times per second. It shows the last completed render, frame intervals over up to 120 active frames, dropped simulation ticks and time from starting a walk to the first frame callback. Use the dedicated performance runs for qualification.
+
+Run `LOCAL_CHROME=1 pnpm test:inspector` with installed Chrome. Find the video, screenshots and revision assertions in `.workspace/l17/`. Opening the regular route without `inspect` or `trace` leaves both tools off.
