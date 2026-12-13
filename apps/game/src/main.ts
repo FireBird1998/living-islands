@@ -1,13 +1,35 @@
+import invalid from "./fixtures/missing-reference.openui?raw";
 import trainingGround from "./fixtures/training-ground.json";
+import authored from "./fixtures/training-ground.openui?raw";
 import { createStage } from "./rendering/stage";
 import { mountViewport } from "./rendering/viewport";
 import { decodeScenario } from "./simulation/scenario";
+import { activateFixture } from "./world/fixture";
 
-const scenario = decodeScenario(trainingGround);
+const initial = activateFixture(null, authored, 0);
+const scenario = initial.active?.scenario ?? decodeScenario(trainingGround);
 function element<T extends HTMLElement>(selector: string): T {
   const target = document.querySelector<T>(selector);
   if (!target) throw new Error(`Missing element ${selector}`);
   return target;
+}
+const fixture = element<HTMLElement>("#fixture");
+if (!initial.accepted) {
+  fixture.hidden = false;
+  fixture.textContent = `Using fallback training ground. ${initial.diagnostic}`;
+} else if (new URLSearchParams(location.search).has("trace")) {
+  const active = initial.active;
+  fixture.hidden = false;
+  const summary = element<HTMLElement>("#identity");
+  summary.textContent = `${scenario.id} · seed ${scenario.seed} · edit ${active.revision} · ${scenario.entities.map((e) => e.id).join(", ")}`;
+  const reject = element<HTMLButtonElement>("#reject");
+  reject.onclick = () => {
+    const result = activateFixture(active, invalid, active.revision);
+    element<HTMLElement>("#diagnostic").textContent =
+      !result.accepted && result.active === active
+        ? `Kept edit ${active.revision}. ${result.diagnostic}`
+        : "Fixture rejection check failed";
+  };
 }
 const host = element<HTMLElement>("#stage");
 const status = element<HTMLElement>("#status");

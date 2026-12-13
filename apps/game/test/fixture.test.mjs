@@ -8,7 +8,7 @@ import { activateFixture } from "../src/world/fixture.ts";
 
 const read = (name) => readFileSync(new URL(name, import.meta.url), "utf8");
 const source = read("../src/fixtures/training-ground.openui");
-const broken = read("./fixtures/missing-reference.openui");
+const broken = read("../src/fixtures/missing-reference.openui");
 
 test("Lang Core resolves named forward references to the seeded fixture", () => {
   const initial = activateFixture(null, source, 0);
