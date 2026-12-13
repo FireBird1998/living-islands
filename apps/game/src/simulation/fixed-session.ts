@@ -1,4 +1,9 @@
 import {
+  type Discovery,
+  type ObservationSite,
+  species,
+} from "./observation.ts";
+import {
   type Command,
   type CommandResult,
   checkRevision,
@@ -12,6 +17,7 @@ export const tickRate = 60;
 const maxSteps = 5;
 
 interface Inspection {
+  readonly kind: "inspection";
   readonly id: string;
   readonly tick: number;
   readonly actor: EntityId;
@@ -33,10 +39,29 @@ export class FixedSession {
   #disposed = false;
   #pending = new Map<number, InputSample[]>();
   #held = new Map<string, number>();
-  #events = new Map<string, Inspection>();
+  #events = new Map<string, Inspection | Discovery>();
+  #site?: Pick<ObservationSite, "target" | "status">;
 
-  constructor(id: string, source: unknown) {
+  constructor(id: string, source: unknown, site?: ObservationSite) {
     this.#session = Object.freeze(createSession(id, source));
+    const { scenario } = this.#session;
+    if (site) {
+      const { target, status } = site;
+      const anchor = scenario.entities.find(
+        (e) => e.kind === "landmark" && e.id === target,
+      );
+      if (
+        scenario.id !== site.sceneId ||
+        scenario.seed !== site.seed ||
+        scenario.contentRevision !== site.revision ||
+        !anchor ||
+        anchor.position[0] !== site.butterfly[0] ||
+        anchor.position[1] + 0.86 !== site.butterfly[1] ||
+        anchor.position[2] !== site.butterfly[2]
+      )
+        throw new Error("Observation site does not match fixture");
+      this.#site = Object.freeze({ target, status });
+    }
   }
   get session() {
     return this.#session;
@@ -46,6 +71,16 @@ export class FixedSession {
   }
   get events() {
     return [...this.#events.values()];
+  }
+
+  get discovery() {
+    return this.events.find(
+      (event): event is Discovery => event.kind === "observation",
+    );
+  }
+  get sighting() {
+    if (this.#disposed || this.#paused) return "inactive";
+    return this.#site?.status() ?? "unavailable";
   }
 
   // The browser targets the next tick. Replays supply explicit tick numbers.
@@ -111,11 +146,12 @@ export class FixedSession {
     return { steps, dropped, alpha: this.#fraction };
   }
 
-  // A fixture inspection is the smallest revisioned effect for the training ground.
+  // All effects share one revision and request ledger.
   apply(command: Command): CommandResult {
     // Finish reading caller-owned data before checking the active revision.
     const { sessionId, expectedRevision, actor, action, target, requestId } =
       command;
+    const status = action === "observe" ? this.sighting : undefined;
     const { revision, scenario, id } = this.#session;
     const reject = (reason: string): CommandResult => ({
       accepted: false,
@@ -133,7 +169,8 @@ export class FixedSession {
       this.#events.has(requestId)
     )
       return reject("invalid-or-duplicate-request");
-    if (action !== "inspect") return reject("unknown-action");
+    if (action !== "inspect" && action !== "observe")
+      return reject("unknown-action");
     if (!scenario.entities.some((e) => e.id === actor && e.kind === "spawn"))
       return reject("unknown-actor");
     if (
@@ -141,15 +178,25 @@ export class FixedSession {
       !scenario.entities.some((e) => e.id === target && e.kind === "landmark")
     )
       return reject("unknown-target");
-    this.#events.set(
-      requestId,
-      Object.freeze({
-        id: `${id}/${requestId}`,
-        tick: this.#tick,
-        actor,
-        target,
-      }),
-    );
+    const identity = {
+      id: `${id}/${requestId}`,
+      tick: this.#tick,
+      actor,
+      target,
+    };
+    if (action === "observe") {
+      if (target !== this.#site?.target) return reject("unknown-specimen");
+      if (status !== "visible") return reject(status ?? "unavailable");
+      if (this.discovery) return reject("already-observed");
+      this.#events.set(
+        requestId,
+        Object.freeze({ ...identity, kind: "observation", species }),
+      );
+    } else
+      this.#events.set(
+        requestId,
+        Object.freeze({ ...identity, kind: "inspection" }),
+      );
     this.#session = Object.freeze({ ...this.#session, revision: revision + 1 });
     return { accepted: true, revision: revision + 1, affected: [target] };
   }
@@ -170,11 +217,12 @@ export class FixedSession {
     this.#disposed = true;
     this.#events.clear();
   }
-  reset() {
+  reset(site?: ObservationSite) {
     if (this.#disposed) throw new Error("Session already disposed");
     const replacement = new FixedSession(
       crypto.randomUUID(),
       this.#session.scenario,
+      site,
     );
     this.dispose();
     return replacement;
