@@ -117,6 +117,7 @@ export async function createDriver(page, read, shot, pad) {
     await steer(["Shift", "w", "Space"]);
     const jump = await until((p) => !p.grounded && p.y > 0.5);
     await shot("jump");
+    const fall = await until((p) => p.clip === "Fall" && p.y < 0);
     const home = await until((p) => p.returns === 1);
     await steer([]);
     assert.ok(
@@ -198,7 +199,7 @@ export async function createDriver(page, read, shot, pad) {
     const remapped = await until((p) => p.y > 0.55);
     if (!pad)
       assert.ok(remapped.reduced && Math.abs(remapped.eyeHeight - 2.65) < 0.05);
-    await until((p) => p.grounded);
+    const landing = await until((p) => p.grounded);
     await steer(["ArrowLeft"]);
     await until((p) => p.yaw > 0.5);
     await steer([]);
@@ -223,7 +224,7 @@ export async function createDriver(page, read, shot, pad) {
       await page.keyboard.press("Enter");
       await page.waitForURL("**/workbench.html", { timeout: 4000 });
     }
-    return { frozen, jump, home, remapped };
+    return { frozen, jump, fall, home, remapped, landing };
   }
   return { steer, challenge };
 }

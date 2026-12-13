@@ -1,7 +1,10 @@
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import model from "../../assets/explorer.glb?url";
 import base from "../fixtures/first-light.openui?raw";
 import dense from "../fixtures/first-light-dense.openui?raw";
 import { physicsReady, startCourse } from "../play/course";
 import { createCliff } from "../rendering/cliff";
+import { createExplorer } from "../rendering/explorer";
 import { mountViewport } from "../rendering/viewport";
 import { cliffLayout } from "../simulation/cliff-layout";
 import { activateFirstLight } from "../world/first-light";
@@ -30,18 +33,26 @@ async function start() {
   const layout = cliffLayout(scene, query.has("blocked"));
   await physicsReady;
   if (retired) return;
+  const explorer = createExplorer(await new GLTFLoader().loadAsync(model));
+  if (retired) {
+    explorer.dispose();
+    return;
+  }
   const host = document.querySelector("main") as HTMLElement;
   const view = mountViewport(
     host,
     () => createCliff(scene, layout, query.has("scale")),
     () => fail("Graphics lost. Reload to restart."),
   );
-  if (!view) return fail("This scene needs WebGL 2.");
+  if (!view) {
+    explorer.dispose();
+    return fail("This scene needs WebGL 2.");
+  }
   view.canvas.setAttribute(
     "aria-label",
     "First Light cliff, mill and crossing",
   );
-  const leave = startCourse(view, scene, pause, layout, settings());
+  const leave = startCourse(view, scene, pause, layout, settings(), explorer);
   message.textContent = layout.blocked ? "Blocked crossing" : "First Light";
   pause.hidden = false;
   dispose = () => {

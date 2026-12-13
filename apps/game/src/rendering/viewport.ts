@@ -71,6 +71,9 @@ export function mountViewport(
     camera,
     canvas,
     scene: stage.scene,
+    drawInitialFrame() {
+      renderer.render(stage.scene, camera);
+    },
     measure() {
       const { calls, triangles } = renderer.info.render;
       return {
