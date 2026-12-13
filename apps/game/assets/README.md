@@ -39,3 +39,7 @@ To rebuild the source, run the scale handoff above first, then `blender --backgr
 ### Explorer credit
 
 [First Light explorer revision 1](explorer.glb) by Living Islands contributors. Original Codex-assisted Blender design and animation. The model and its eight embedded animation clips are licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). Credit the contributors, link the license and indicate changes when adapting this asset. See the [catalogue](explorer.json) for the digest and clip names. The [generator](export_explorer.py) and [rig tools](character.py) are [MIT licensed](../../../LICENSE).
+
+### Meadow butterfly credit
+
+The [journal plate](../src/workbench/journal.tsx) and [in-world butterfly](../src/rendering/cliff.ts) are original artwork by Living Islands contributors, created with Codex-assisted SVG and Three.js drawing. These two depictions are licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). Credit the contributors, link the license and indicate changes when adapting the artwork. The interface and rendering code remain [MIT licensed](../../../LICENSE).
