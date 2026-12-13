@@ -1,0 +1,88 @@
+{
+  "source": "export_grove.py",
+  "sha256": "773f6bc1b218f5837c250c273f33f90cd65416b02a02fdc25aff6745a09035c9",
+  "units": "metres",
+  "up": "Y",
+  "front": "+Z",
+  "materials": ["GrovePaint"],
+  "dependencies": [],
+  "clips": [],
+  "lod": "near",
+  "seed": 42,
+  "credit": "Living Islands contributors (original Codex-assisted Blender modeling)",
+  "clearance": "local-review-only",
+  "models": [
+    {
+      "id": "MillHouse",
+      "file": "MillHouse.glb",
+      "revision": 1,
+      "sha256": "ec3e8ed53f391ccc6ac42ab3da4d0cec82c2d0b4a8357bf36243c483a9d245e6",
+      "bytes": 802884,
+      "gzip": 122437,
+      "triangles": 10488,
+      "bounds": [[-3.127268, 0.0, -2.596], [3.126744, 5.975, 2.628512]],
+      "origin": "foundation-centre",
+      "collision": ["cottage"]
+    },
+    {
+      "id": "Waterwheel",
+      "file": "Waterwheel.glb",
+      "revision": 1,
+      "sha256": "e757bcc03b9b876c760e6f6181bc88f089689abb238e87f4f9e6aae95498be40",
+      "bytes": 194564,
+      "gzip": 22372,
+      "triangles": 2572,
+      "bounds": [[-0.5, -1.545, -1.545], [0.5, 1.545, 1.545]],
+      "origin": "axle-x",
+      "collision": ["wheel"]
+    },
+    {
+      "id": "Footbridge",
+      "file": "Footbridge.glb",
+      "revision": 1,
+      "sha256": "435f566aae4bae9d300b2156c8dd93c60fbd402002ecda7f3e292c58cb335f88",
+      "bytes": 153368,
+      "gzip": 17003,
+      "triangles": 2048,
+      "bounds": [[-1.5, -0.28, -4.0], [1.5, 1.06, 4.0]],
+      "origin": "deck-centre",
+      "collision": ["deck", "rail"]
+    },
+    {
+      "id": "GroveTree",
+      "file": "GroveTree.glb",
+      "revision": 1,
+      "sha256": "7a38aa2a2470180856654e2365358525673ea61a250ae4052767677cdcf2f716",
+      "bytes": 158644,
+      "gzip": 36240,
+      "triangles": 2152,
+      "bounds": [[-1.504694, 0.0, -1.701814], [1.604776, 4.632741, 1.574206]],
+      "origin": "ground-centre",
+      "collision": ["trunk"]
+    },
+    {
+      "id": "FernBush",
+      "file": "FernBush.glb",
+      "revision": 1,
+      "sha256": "e800d8bb601b8c244d7ebe6f6fd13b164f88aa0954178e0b28c817cb251a1116",
+      "bytes": 44468,
+      "gzip": 10611,
+      "triangles": 580,
+      "bounds": [[-0.60688, -0.04832, -0.463286], [0.572184, 0.6172, 0.480437]],
+      "origin": "ground-centre",
+      "collision": []
+    },
+    {
+      "id": "MossStone",
+      "file": "MossStone.glb",
+      "revision": 1,
+      "sha256": "e5677b72e2951461ac5cedbffd9efd2a8017d60888f84c903f15fb77c64e4301",
+      "bytes": 15444,
+      "gzip": 4020,
+      "triangles": 196,
+      "bounds": [[-0.745734, -0.2262, -0.5803], [0.805487, 0.7748, 0.633638]],
+      "origin": "ground-centre",
+      "collision": []
+    }
+  ]
+}

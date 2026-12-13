@@ -4,7 +4,7 @@ import { makeWalker } from "../rendering/walker";
 import type { CliffLayout } from "../simulation/cliff-layout";
 import { createCompanion } from "../simulation/companion";
 import { type Pose, physicsReady } from "../simulation/controller";
-import { FixedSession, type Step } from "../simulation/fixed-session";
+import { FixedSession, type Step, tickRate } from "../simulation/fixed-session";
 import { createMotion } from "../simulation/motion";
 import { observationSite } from "../simulation/observation";
 import type { Scenario } from "../simulation/scenario";
@@ -39,6 +39,7 @@ export function startCourse(
   const companion = cliff ? createCompanion(cliff) : undefined;
   let fox = companion?.pose(),
     lastFox = fox;
+  const wheel = scene.getObjectByName("Waterwheel");
   const proxy = scene.getObjectByName("Companion");
   const foxHead = proxy?.getObjectByName("CompanionHead");
   const site = cliff
@@ -144,6 +145,7 @@ export function startCourse(
         dt,
       );
     }
+    if (wheel) wheel.rotation.x = (-(session.tick + alpha) * 0.42) / tickRate;
     const pos = walker.root.position;
     const x = MathUtils.lerp(previous.x, p.x, alpha),
       z = MathUtils.lerp(previous.z, p.z, alpha);
@@ -228,6 +230,7 @@ export function startCourse(
               sighting: session.sighting,
               discoveries: session.discovery ? 1 : 0,
               revision: session.session.revision,
+              wheel: wheel?.rotation.x,
               clip: walker.clip,
               companion: fox,
               reach,

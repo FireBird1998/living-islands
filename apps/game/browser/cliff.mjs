@@ -215,6 +215,11 @@ try {
     await walk(1, -21, true);
     await shot("blocked");
   }
+  const turned = sampled.at(-1).wheel - sampled[0].wheel;
+  assert.ok(
+    Number.isFinite(turned) && turned < -1,
+    "the wheel should turn during the walk",
+  );
   assert.deepEqual(errors, []);
   await writeFile(
     `${dir}/walk.json`,
