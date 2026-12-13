@@ -11,12 +11,13 @@ import {
   OctahedronGeometry,
   Scene,
 } from "three";
+import { archParts, floor, trees } from "../simulation/course";
 import type { Scenario } from "../simulation/scenario";
 
 // Reuse a handful of primitives in this disposable scale and lighting fixture.
 export function createStage(scenario: Scenario) {
   const scene = new Scene();
-  const slab = new CylinderGeometry(1, 1, 1, 12);
+  const slab = new CylinderGeometry(1, 1, 1, floor.sides);
   const rock = new DodecahedronGeometry(1);
   const pine = new ConeGeometry(1, 1, 7);
   const block = new BoxGeometry();
@@ -53,7 +54,16 @@ export function createStage(scenario: Scenario) {
   scene.add(light, new HemisphereLight(0xfff9ef, 0xb9b4eb, 1.65));
 
   // A level, five metre radius landing surrounded by a broken rock rim.
-  place(slab, 0x9abb61, 0, -0.16, 0, 5, 0.32, 5);
+  place(
+    slab,
+    0x9abb61,
+    0,
+    -floor.depth / 2,
+    0,
+    floor.radius,
+    floor.depth,
+    floor.radius,
+  );
   place(rock, 0x514c62, 0, -2.65, 0, 4.9, 2.55, 4.9);
   let state = scenario.seed;
   function random() {
@@ -79,14 +89,7 @@ export function createStage(scenario: Scenario) {
     if (i % 4 === 0)
       place(rock, 0x605b70, x * 1.42, -height - 1, z * 1.42, 0.37, 0.52, 0.34);
   }
-  for (const [x, z, h] of [
-    [-3.6, 0, 2.8],
-    [-3, -1.8, 4.2],
-    [-2, -2.9, 2.45],
-    [3.6, -1.3, 3.6],
-    [4, 0.1, 1.9],
-    [-2.7, 2.55, 1.4],
-  ]) {
+  for (const [x, z, h] of trees) {
     place(slab, 0x755442, x, h * 0.22, z, 0.105, h * 0.44, 0.105);
     for (let i = 0; i < 3; i++) {
       const radius = (0.26 - i * 0.045) * h;
@@ -112,14 +115,9 @@ export function createStage(scenario: Scenario) {
       place(slab, 0xc58141, x, y + 0.07, z, 0.54, 0.03, 0.54);
       continue;
     }
-    for (const side of [-1, 1]) {
-      const px = x + side * 1.1;
-      place(block, 0x978b7a, px, y + 0.22, z, 0.86, 0.44, 0.91);
-      place(block, 0xe0c9a4, px, y + 1.42, z, 0.55, 2.1, 0.6);
-      place(block, 0x926039, px, y + 2.18, z, 0.64, 0.16, 0.68);
+    for (const part of archParts([x, y, z])) {
+      place(block, part.color, part.x, part.y, part.z, part.w, part.h, part.d);
     }
-    place(block, 0xe4ceab, x, y + 2.67, z, 3.45, 0.5, 0.9);
-    place(block, 0x65994e, x, y + 2.98, z, 3.55, 0.16, 1);
     place(jewel, 0xff9526, x, y + 1.42, z, 0.42, 0.77, 0.42);
   }
   for (let i = 0; i < 5; i++) {

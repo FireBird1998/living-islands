@@ -75,3 +75,18 @@ marker = Landmark("stone", 1, -2)
 Use one call per line, double-quoted IDs, commas, and numbers in JavaScript’s standard string form. Name each declaration once, starting with a lowercase letter. The root takes an ID, seed, content revision and ordered references. Each entity takes an ID and X and Z coordinates in metres. Use one spawn and keep every point within 4.5 metres of the centre. The fixture supports up to 16 entities and 4,096 characters.
 
 Run `pnpm test` to compare the decoded program with the JSON fixture and see the rejection diagnostics. The [broken program](apps/game/test/fixtures/missing-reference.openui) references an undefined name. Invalid or incomplete programs leave the accepted program, scenario and edit revision intact. Use revision zero for the first activation. Each successful edit advances the edit revision independently of the authored content revision.
+
+## Explore the training ground
+
+Run `pnpm dev` and select **Explore**. The training ground uses a temporary figure and a checkpoint on the round pad. Run into an arch pillar to test the collision. Walk backwards over the ledge to test the safe return. **Restart scene** exits the course.
+
+| Action | Keyboard and mouse | Standard gamepad |
+| --- | --- | --- |
+| Move relative to the camera | WASD | Left stick |
+| Turn camera | Drag or left and right arrows | Right stick horizontally |
+| Jump | Space | A |
+| Pause and resume | Escape | Menu |
+
+The course pauses on focus loss. Resume explicitly, then press a movement key again or return the stick to neutral before moving. The controller uses Rapier with a 60 Hz fixed step. Cosmetic ground cover and the floating jewel do not block movement.
+
+After the [browser setup](#check-the-classic-viewport), run `pnpm build` and `pnpm test:route`. The test uses a real Chromium page, keyboard events and a simulated standard gamepad. It records a local video, screenshots and a tick-indexed input trace in `.workspace/f07/`. It replays consumed input in a separate Rapier world and checks position within two millimetres, grounding, camera direction and returns. The test uses `?trace` to expose poses and log normalized controls locally. The synthetic gamepad does not verify physical devices.

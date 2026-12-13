@@ -96,3 +96,54 @@ noscript {
     padding: 0.85rem 1rem;
   }
 }
+.actions {
+  display: flex;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+#play {
+  background: #ffdf86;
+  color: #12343a;
+}
+#play:hover {
+  background: #fff0c4;
+}
+.playing header,
+.playing footer > div:first-child {
+  display: none;
+}
+.playing footer {
+  padding: 1rem;
+  color: #fff8e8;
+  font-size: 0.88rem;
+  background: linear-gradient(transparent, #10242cba);
+}
+.playing #stage {
+  z-index: 0;
+}
+.playing canvas {
+  touch-action: none;
+  cursor: grab;
+  outline-offset: -4px;
+}
+.playing canvas:active {
+  cursor: grabbing;
+}
+.playing canvas:focus:not(:focus-visible) {
+  outline: 0;
+}
+.playing footer button {
+  border: 1px solid #fff8e8;
+}
+.playing:has(canvas[data-paused="true"]) #stage::after {
+  content: "Paused";
+  position: absolute;
+  inset: 0;
+  background: #14304288;
+  color: white;
+  display: grid;
+  place-items: center;
+  font:
+    normal 3rem Georgia,
+    serif;
+}
