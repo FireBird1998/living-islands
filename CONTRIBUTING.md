@@ -162,7 +162,7 @@ Run `LOCAL_CHROME=1 pnpm test:meadow`. Compare the ridge, flower patch and outlo
 
 Use `/cliff.html?seed=42` in development. Look east from the bridge at the mill race. Follow the trail around the cottage to the waterfall. At the outlook, drag to turn through a full circle. The lit spray, mill channel and cloud banks are visual effects. They do not affect footing or observation. Low reduces the spray and cloud mesh detail, and skips the water glints. Reduced motion stops the moving water texture, spray and drifting sky.
 
-Run `LOCAL_CHROME=1 pnpm test:water` for the five camera pairs, a close view through the mist and an eight-second panorama for each setting. The study holds grass and shadows on High while changing the water and sky. Compare the two runs in `.workspace/l14/compared.json` and inspect `study.webm`. Frame timestamps include browser recording overhead. Use `LOCAL_CHROME=1 pnpm test:cliff` for an uninterrupted walk and return with the real player controls. See the meadow instructions for revision tagging in archives.
+Run `LOCAL_CHROME=1 pnpm test:water` for the six camera pairs, a close view through the mist and an eight-second panorama for each setting. The study holds grass and shadows on High while changing the water and sky. Compare the two runs in `.workspace/l14/compared.json` and inspect `study.webm`. Frame timestamps include browser recording overhead. Use `LOCAL_CHROME=1 pnpm test:cliff` for an uninterrupted walk and return with the real player controls. See the meadow instructions for revision tagging in archives.
 
 ### Read the First Light field journal
 
