@@ -49,3 +49,9 @@ Lumi stands 0.645 m tall at rest including the ears. The skin faces +Z. All four
 Run `pnpm validate:lumi` for the catalogue, rig, motion and contact report. Use `pnpm test:lumi` with Chrome and the same recording tools as the explorer. Inspect the four views, clip stills, trail-distance frames and `study.webm` in `.workspace/l08/`. In an archive set `LI_GAME_REVISION` to the exported commit.
 
 Rebuild with `blender --background --factory-startup --python-exit-code 1 --python apps/game/assets/export_lumi.py`. The Blender file, GLB and local-review catalogue go into `.workspace/models/`. Inspect a candidate in isolation and obtain clearance for that exact export.
+
+The runtime keeps each blended paw at least 32 mm above the local floor at its joint, placing the sole at ground height. The validator measures stance drift, leg length, paw tilt and the lowest sole during transitions. It rejects extra geometry and non-rigid weights.
+
+### Lumi credit
+
+[Lumi revision 1](lumi.glb) and the four embedded animations by Living Islands contributors. Original Codex-assisted Blender design and animation licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). Credit the contributors, link the license and indicate changes when adapting the asset. The [catalogue](lumi.json) records the digest and clips. The [generator](export_lumi.py) and [rig tools](character.py) remain [MIT licensed](../../../LICENSE).

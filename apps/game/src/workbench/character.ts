@@ -28,7 +28,7 @@ async function start() {
   const skin = asset.scene.getObjectByName(`${name}Skin`);
   if (!(skin instanceof SkinnedMesh)) throw new Error("Missing skin");
   const mixer = new AnimationMixer(asset.scene);
-  const performance = createPerformance(mixer);
+  const performance = createPerformance(mixer, fox ? asset.scene : undefined);
   const cleanup = () => {
     mixer.stopAllAction();
     mixer.uncacheRoot(asset.scene);

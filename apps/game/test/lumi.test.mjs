@@ -11,12 +11,16 @@ test("Lumi keeps contact and switches wait, follow and an interrupted fade witho
   assert.equal(report.transition.jump, 0);
   assert.ok(report.measurements.Follow.maxDrift < 0.002);
 });
-async function tamper(joint, property) {
+async function loadLumi() {
   const data = await readFile(new URL("../assets/lumi.glb", import.meta.url));
   const asset = await new GLTFLoader().parseAsync(
     data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength),
     "",
   );
+  return asset;
+}
+async function tamper(joint, property) {
+  const asset = await loadLumi();
   const clip = asset.animations.find((c) => c.name === "Follow");
   const track = clip.tracks.find((t) => t.name === `${joint}.${property}`);
   assert.ok(track);
@@ -30,4 +34,20 @@ test("a frozen ear, tail, gaze or paw cannot pass handoff", async () => {
     assert.throws(await tamper(joint, "quaternion"), /ears and tail/);
   assert.throws(await tamper("EyeR", "position"), /eye motion/);
   assert.throws(await tamper("PawForeR", "quaternion"), /paw tilt/);
+});
+
+test("a duplicate skin or incorrect rigid joint weights fail validation", async () => {
+  const asset = await loadLumi();
+  const skin = asset.scene.getObjectByName("LumiSkin");
+  const copy = skin.clone();
+  copy.name = "LumiCopy";
+  asset.scene.add(copy);
+  assert.throws(() => measureLumi(asset, catalogue), /one mesh/);
+  copy.removeFromParent();
+  const { skinWeight, skinIndex } = skin.geometry.attributes;
+  skinWeight.setY(1, 0.2);
+  assert.throws(() => measureLumi(asset, catalogue), /rigid weight/);
+  skinWeight.setY(1, 0);
+  skinIndex.setZ(1, 99);
+  assert.throws(() => measureLumi(asset, catalogue), /joint index/);
 });

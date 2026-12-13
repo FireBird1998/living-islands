@@ -8,6 +8,11 @@ export const validateLumi = () =>
   validateCharacter("lumi", clips, [], measureLumi);
 export function measureLumi({ scene, animations }, catalogue) {
   assert.deepEqual(animations.map((a) => a.name).sort(), clips);
+  let count = 0;
+  scene.traverse((node) => {
+    if (node.isMesh) count++;
+  });
+  assert.equal(count, 1, "expected one mesh");
   const skin = scene.getObjectByName("LumiSkin");
   assert.ok(skin?.isSkinnedMesh && skin.geometry.attributes.color);
   assert.equal(skin.geometry.index.count / 3, catalogue.triangles);
@@ -31,7 +36,14 @@ export function measureLumi({ scene, animations }, catalogue) {
     indices = skin.geometry.attributes.skinIndex;
   const bound = new Set();
   for (let i = 0; i < weights.count; i++) {
-    assert.equal(weights.getX(i), 1);
+    for (let j = 0; j < 4; j++) {
+      assert.equal(weights.getComponent(i, j), j === 0 ? 1 : 0, "rigid weight");
+      const joint = indices.getComponent(i, j);
+      assert.ok(
+        Number.isInteger(joint) && joint >= 0 && joint < joints.length,
+        "joint index",
+      );
+    }
     bound.add(joints[indices.getX(i)]?.name);
   }
   const paws = ["ForeL", "ForeR", "HindL", "HindR"];
@@ -53,9 +65,7 @@ export function measureLumi({ scene, animations }, catalogue) {
   const report = { ...catalogue, joints: joints.length, measurements: {} };
   const mixer = new AnimationMixer(scene);
   const rest = paws.map((s) =>
-    bone("Paw" + s)
-      .getWorldQuaternion(new Quaternion())
-      .normalize(),
+    bone(`Paw${s}`).getWorldQuaternion(new Quaternion()).normalize(),
   );
   const position = (id) => bone(id).getWorldPosition(new Vector3());
   for (const clip of animations) {
@@ -107,7 +117,7 @@ export function measureLumi({ scene, animations }, catalogue) {
         maxTilt = Math.max(
           maxTilt,
           rest[index].angleTo(
-            bone("Paw" + suffix)
+            bone(`Paw${suffix}`)
               .getWorldQuaternion(new Quaternion())
               .normalize(),
           ),
@@ -169,9 +179,10 @@ export function measureLumi({ scene, animations }, catalogue) {
       lift,
     };
   }
-  const player = createPerformance(mixer);
+  const player = createPerformance(mixer, scene);
   const play = (name) => player.play(animations.find((a) => a.name === name));
   let jump = 0,
+    minPaw = Infinity,
     peak = 0;
   const pose = () => joints.map((j) => j.getWorldPosition(new Vector3()));
   const delta = (prev) =>
@@ -192,8 +203,11 @@ export function measureLumi({ scene, animations }, catalogue) {
       const prev = pose();
       player.update(1 / 60);
       peak = Math.max(peak, delta(prev));
+      for (const suffix of paws)
+        minPaw = Math.min(minPaw, position(`Paw${suffix}`).y - 0.032);
     }
   }
   assert.ok(jump < 0.00001 && peak < 0.04, `transition ${jump} / ${peak}`);
-  return { ...report, transition: { jump, peak } };
+  assert.ok(minPaw >= -0.002, `blended contact ${minPaw}`);
+  return { ...report, transition: { jump, peak, minPaw } };
 }

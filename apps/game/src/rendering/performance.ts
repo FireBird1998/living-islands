@@ -1,8 +1,39 @@
-import type { AnimationAction, AnimationClip, AnimationMixer } from "three";
+import {
+  type AnimationAction,
+  type AnimationClip,
+  type AnimationMixer,
+  type Object3D,
+  Vector3,
+} from "three";
+
+// A blend of rotations can extend a leg farther than either source clip.
+// Keep each sole above the actor's plane, even on a rotated stage.
+function contacts(model: Object3D) {
+  const local = new Vector3();
+  return ["ForeL", "ForeR", "HindL", "HindR"].map((suffix) => {
+    const paw = model.getObjectByName(`Paw${suffix}`);
+    if (!paw?.parent) throw Error(`Missing paw ${suffix}`);
+    const parent = paw.parent;
+    const original = paw.position.clone();
+    return {
+      restore() {
+        paw.position.copy(original);
+      },
+      constrain() {
+        original.copy(paw.position);
+        model.worldToLocal(paw.getWorldPosition(local));
+        if (local.y >= 0.032) return;
+        local.y = 0.032;
+        paw.position.copy(parent.worldToLocal(model.localToWorld(local)));
+      },
+    };
+  });
+}
 
 // Interruptions blend from the current weights, including a partly faded
 // destination. Keep its existing phase so the paws don't suddenly switch.
-export function createPerformance(mixer: AnimationMixer) {
+export function createPerformance(mixer: AnimationMixer, fox?: Object3D) {
+  const paws = fox ? contacts(fox) : [];
   const sources = new Map<AnimationAction, number>();
   let target: AnimationAction | undefined,
     elapsed = 0;
@@ -35,7 +66,9 @@ export function createPerformance(mixer: AnimationMixer) {
             start * (1 - f) + (action === target ? f : 0),
           );
       }
+      for (const paw of paws) paw.restore();
       mixer.update(seconds);
+      for (const paw of paws) paw.constrain();
     },
   };
 }
