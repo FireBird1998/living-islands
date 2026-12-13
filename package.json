@@ -16,7 +16,8 @@
     "preview": "pnpm --filter @living-islands/game preview",
     "test:browser": "pnpm --filter @living-islands/game test:browser",
     "validate:assets": "node apps/game/assets/verify.mjs",
-    "test:route": "pnpm --filter @living-islands/game exec node browser/route.mjs"
+    "test:route": "pnpm --filter @living-islands/game exec node browser/route.mjs",
+    "test:scale": "pnpm --filter @living-islands/game exec node browser/scale.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11"

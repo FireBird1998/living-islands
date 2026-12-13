@@ -1,10 +1,9 @@
+import type { Scene } from "three";
 import { Group, PerspectiveCamera, WebGLRenderer } from "three";
-import type { Scenario } from "../simulation/scenario";
-import { createStage } from "./stage";
 
 export function mountViewport(
   host: HTMLElement,
-  scenario: Scenario,
+  createStage: () => { scene: Scene; dispose: () => void },
   onLoss: () => void,
 ) {
   const canvas = document.createElement("canvas");
@@ -23,7 +22,7 @@ export function mountViewport(
     return null;
   }
   renderer.shadowMap.enabled = true;
-  const stage = createStage(scenario);
+  const stage = createStage();
   const cameraMount = new Group();
   const camera = new PerspectiveCamera(38, 1, 0.1, 150);
   cameraMount.add(camera);
@@ -72,6 +71,15 @@ export function mountViewport(
     camera,
     canvas,
     scene: stage.scene,
+    measure() {
+      const { calls, triangles } = renderer.info.render;
+      return {
+        calls,
+        triangles,
+        width: canvas.width,
+        heightPixels: canvas.height,
+      };
+    },
     dispose,
     setFrame(update: typeof frame) {
       frame = update;
