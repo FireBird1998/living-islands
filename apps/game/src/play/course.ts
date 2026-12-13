@@ -6,6 +6,7 @@ import { createCompanion } from "../simulation/companion";
 import { type Pose, physicsReady } from "../simulation/controller";
 import { FixedSession, type Step } from "../simulation/fixed-session";
 import { createMotion } from "../simulation/motion";
+import { observationSite } from "../simulation/observation";
 import type { Scenario } from "../simulation/scenario";
 import { bindControls } from "./controls";
 import type { ControlPanel } from "./profile";
@@ -34,13 +35,16 @@ export function startCourse(
   walker: Walker = makeWalker(),
 ) {
   const { canvas, scene, camera, cameraMount } = view;
-  const session = new FixedSession(crypto.randomUUID(), scenario);
   const motion = createMotion(scenario, cliff?.solids);
   const companion = cliff ? createCompanion(cliff) : undefined;
   let fox = companion?.pose(),
     lastFox = fox;
   const proxy = scene.getObjectByName("Companion");
   const foxHead = proxy?.getObjectByName("CompanionHead");
+  const site = cliff
+    ? observationSite(cliff.source, cliff, motion.pose)
+    : undefined;
+  const session = new FixedSession(crypto.randomUUID(), scenario, site);
 
   if (cliff) {
     camera.fov = 48;
@@ -78,7 +82,25 @@ export function startCourse(
     current = motion.step(data);
     lastFox = fox;
     fox = companion?.step(current);
+    if (
+      site &&
+      cliff &&
+      data.inputs.some(
+        (input) => input.action === "observe" && input.phase === "press",
+      )
+    ) {
+      session.apply({
+        action: "observe",
+        sessionId: session.session.id,
+        expectedRevision: session.session.revision,
+        requestId: `observe-${data.tick}`,
+        actor: cliff.source.landmarks.Spawn.id,
+        target: site.target,
+        args: {},
+      });
+    }
     if (previous.returns !== current.returns) previous = current;
+    controls.afterStep();
   }
 
   const target = new Vector3(),
@@ -196,12 +218,16 @@ export function startCourse(
     if (!controls.paused)
       draw(alpha, current, Math.min(0.1, (now - lastFrame) / 1000));
     lastFrame = now;
+    panel?.journal?.update(session);
     if (capture)
       canvas.dataset.pose = JSON.stringify({
         ...current,
         yaw: motion.yaw,
         ...(cliff
           ? {
+              sighting: session.sighting,
+              discoveries: session.discovery ? 1 : 0,
+              revision: session.session.revision,
               clip: walker.clip,
               companion: fox,
               reach,

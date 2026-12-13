@@ -39,3 +39,23 @@ To rebuild the source, run the scale handoff above first, then `blender --backgr
 ### Explorer credit
 
 [First Light explorer revision 1](explorer.glb) by Living Islands contributors. Original Codex-assisted Blender design and animation. The model and its eight embedded animation clips are licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). Credit the contributors, link the license and indicate changes when adapting this asset. See the [catalogue](explorer.json) for the digest and clip names. The [generator](export_explorer.py) and [rig tools](character.py) are [MIT licensed](../../../LICENSE).
+
+## Lumi
+
+Use `pnpm dev` and open `/character.html?actor=lumi`. Check the leaf-shaped ears from the front, the plume in profile and the gaze from behind during LookBack. Trail distance uses the cliff camera height of 2.65 m, boom of 5.6 m and 48° vertical field of view on the neutral stage. The pale tip uses vertex colour. Scene lighting and the route behaviour are separate passes.
+
+Lumi stands 0.645 m tall at rest including the ears. The skin faces +Z. All four performances run in place. Wait holds the paws still as the ears flick independently. LookBack turns the head over the shoulder. Investigate lowers the muzzle. Follow uses a 0.48 m stride with diagonally opposite paws in phase. Each pair contacts the ground within 0.2 cycles on either side of its stance centre. At a given speed, advance the gait by distance divided by stride. The viewer uses the authored rate of one cycle per second. A 200 ms smooth blend preserves current weights and phase when interrupted. The viewer demonstrates motion transitions. The companion controller owns route steering.
+
+Run `pnpm validate:lumi` for the catalogue, rig, motion and contact report. Use `pnpm test:lumi` with Chrome and the same recording tools as the explorer. Inspect the four views, clip stills, trail-distance frames and `study.webm` in `.workspace/l08/`. In an archive set `LI_GAME_REVISION` to the exported commit.
+
+Rebuild with `blender --background --factory-startup --python-exit-code 1 --python apps/game/assets/export_lumi.py`. The Blender file, GLB and local-review catalogue go into `.workspace/models/`. Inspect a candidate in isolation and obtain clearance for that exact export.
+
+The runtime keeps each blended paw at least 32 mm above the local floor at its joint, placing the sole at ground height. The validator measures stance drift, leg length, paw tilt and the lowest sole during transitions. It rejects extra geometry and non-rigid weights.
+
+### Lumi credit
+
+[Lumi revision 1](lumi.glb) and the four embedded animations by Living Islands contributors. Original Codex-assisted Blender design and animation licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). Credit the contributors, link the license and indicate changes when adapting the asset. The [catalogue](lumi.json) records the digest and clips. The [generator](export_lumi.py) and [rig tools](character.py) remain [MIT licensed](../../../LICENSE).
+
+### Meadow butterfly credit
+
+The [journal plate](../src/workbench/journal.tsx) and [in-world butterfly](../src/rendering/cliff.ts) are original artwork by Living Islands contributors, created with Codex-assisted SVG and Three.js drawing. These two depictions are licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). Credit the contributors, link the license and indicate changes when adapting the artwork. The interface and rendering code remain [MIT licensed](../../../LICENSE).

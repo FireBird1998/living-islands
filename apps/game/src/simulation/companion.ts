@@ -20,7 +20,7 @@ export function createCompanion(layout: CliffLayout) {
   const safe = footing(layout),
     plan = routePlanner(layout);
   const [sx, sz] = layout.trail[1];
-  const { patch } = layout;
+  const patch = layout.source.landmarks.Observation.position;
   const plant = { x: patch[0], z: patch[2] };
   const visit = { x: plant.x + 0.52, z: plant.z + 1.36 };
   const start = [-1.18, 1.18, 0]

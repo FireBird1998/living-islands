@@ -1,4 +1,5 @@
 import { type ControlPanel, newProfile, rebind } from "../play/profile";
+import { fieldJournal } from "./journal";
 
 export function settings(): ControlPanel {
   const panel = document.createElement("dialog");
@@ -8,7 +9,14 @@ export function settings(): ControlPanel {
   document.body.append(panel);
   const status = panel.querySelector('[role="status"]') as HTMLElement;
   const resume = panel.querySelector("button") as HTMLButtonElement;
-  const profile = newProfile();
+  function defaults() {
+    const p = newProfile();
+    Object.assign(p.keys, { observe: "KeyE", journal: "KeyJ" });
+    Object.assign(p.buttons, { observe: 2, journal: 8 });
+    return p;
+  }
+  const profile = defaults();
+  const journal = fieldJournal(profile);
   profile.reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const items = [resume];
   const labels: Array<() => void> = [];
@@ -74,6 +82,8 @@ export function settings(): ControlPanel {
     jump: "Jump",
     run: "Run",
     pause: "Pause",
+    observe: "Observe",
+    journal: "Field journal",
   };
   const bindings = panel.querySelector(".bindings") as HTMLElement;
   for (const name of Object.keys(profile.keys)) {
@@ -106,7 +116,7 @@ export function settings(): ControlPanel {
     bindings,
     () => "Restore defaults",
     () => {
-      Object.assign(profile, newProfile());
+      Object.assign(profile, defaults());
       profile.reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
       cancel();
     },
@@ -117,6 +127,7 @@ export function settings(): ControlPanel {
   });
   return {
     profile,
+    journal,
     show(open, onResume) {
       cancel();
       if (!open) {
@@ -189,6 +200,7 @@ export function settings(): ControlPanel {
       return true;
     },
     dispose() {
+      journal.dispose();
       panel.remove();
     },
   };

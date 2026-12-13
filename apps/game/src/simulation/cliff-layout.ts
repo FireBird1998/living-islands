@@ -129,6 +129,6 @@ export function cliffLayout(scene: FirstLight, blocked = false) {
         `placement · ${owners[index].id}: separate consecutive stops by at least 0.1 m`,
       );
   }
-  return { solids, trail, blocked, patch: Observation.position };
+  return { solids, trail, blocked, source: scene };
 }
 export type CliffLayout = ReturnType<typeof cliffLayout>;

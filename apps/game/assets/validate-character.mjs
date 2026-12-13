@@ -10,7 +10,10 @@ const files = new URL("./", import.meta.url);
 const name = "explorer";
 const clips = ["Idle", "Walk", "Run", "Turn", "Jump", "Fall", "Land", "Look"];
 const sorted = (items) => items.slice().sort();
-export async function validateExplorer() {
+export function validateExplorer() {
+  return validateCharacter(name, clips, ["Pack", "Emblem"], measureExplorer);
+}
+export async function validateCharacter(name, clips, sockets, measure) {
   const catalogue = JSON.parse(await readFile(new URL(`${name}.json`, files)));
   const binary = await readFile(new URL(`${name}.glb`, files));
 
@@ -27,7 +30,7 @@ export async function validateExplorer() {
   );
   assert.deepEqual(catalogue.dependencies, []);
   assert.deepEqual(sorted(catalogue.clips), sorted(clips));
-  assert.deepEqual(catalogue.sockets, ["Pack", "Emblem"]);
+  assert.deepEqual(catalogue.sockets, sockets);
   for (const file of ["character.py", `export_${name}.py`])
     assert.equal(
       catalogue.sources[file],
@@ -43,7 +46,7 @@ export async function validateExplorer() {
     "",
   );
   return {
-    ...measureExplorer({ scene, animations }, catalogue),
+    ...measure({ scene, animations }, catalogue),
     gzip: gzipSync(binary).length,
   };
 }

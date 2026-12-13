@@ -151,3 +151,19 @@ Run `pnpm test:controls` after the browser setup above. Use `LOCAL_CHROME=1` for
 Run `pnpm --filter @living-islands/game exec node --test test/observation.test.mjs` from the repository root. This headless check uses the authored patch, seed 42 and both woodland densities. It walks the Rapier controller to the patch and checks the projected entry. A separate obstruction fixture places a trunk between the explorer and the butterfly.
 
 The fixture host binds the validated observation landmark, collision layout and current controller pose with `observationSite`. A visible target needs a clear segment from eye level to the butterfly within 2.5 m. A cue alone grants nothing. The session checks the `observe` intent again at commit time. The first success creates one immutable event and advances the revision. `projectJournal` supplies the title, description and illustration text with English fallback. Reset requires a fresh site binding for the new controller and carries no discovery forward. This check needs no UI, account or save.
+
+### Read the First Light field journal
+
+Open `/cliff.html?seed=42` in the development server. Press J or View to read the empty page. Return with Escape, B or **Back to the trail**. Approach the violet flowers on the left until **Observe** appears, then use E, X or the button. Open the book again. The new observation becomes a known entry after reading. Each walk starts fresh. Add `&missing-media` to check the text fallback. The D-pad scrolls enlarged pages.
+
+The session checks range and sightlines before recording a discovery. The OpenUI component renders authored local text and art from that discovery. No model, network service or player saves are needed.
+
+After the browser setup run `LOCAL_CHROME=1 pnpm test:journal` with installed Chrome, or omit the variable for Playwright Chromium. Inspect `.workspace/l11/journal.json`, the PNGs and `journal.webm`. The trace includes poses, the accessibility tree and Guidepup virtual screen reader phrases. It checks heading, observation, description and return button order, repeated remounts, camera rotation, focus recovery and a rapid Observe then Journal. The pad uses scripted Gamepad API events. Repeat with a physical controller and native screen reader for the hands-on accessibility pass.
+
+### Walk with Lumi
+
+The cliff study uses a moving scale proxy for the companion. Walk toward the violet flowers, pause a few metres away and watch Lumi investigate and turn back. Leave early, reach the flowers first or reverse halfway across the bridge. There is no escort gate.
+
+The fixed-step companion reads the explorer pose and the authored footprint. It takes direct safe segments or searches the bank and deck grid around obstacles. It cannot change player physics. The trace exposes heading, distance travelled, behaviour and requested clip for later rig integration.
+
+Use `pnpm test:companion` after browser setup. Set `LOCAL_CHROME=1` for installed Chrome. Inspect `.workspace/l09/walk.webm`, `walk.json` and the detour, look-back, reversal and crossing frames. The JSON includes the actual sampled explorer and companion poses. Run `pnpm test` for the dense grove, comparison against the same explorer inputs without a companion, blocked crossing and arrival order.

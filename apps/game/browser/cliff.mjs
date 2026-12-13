@@ -140,7 +140,7 @@ try {
         state,
         { timeout: 6000 },
       );
-      if(state==="look-back")await page.waitForTimeout(425);
+      if (state === "look-back") await page.waitForTimeout(425);
       reactions.push(await read());
       await shot(state);
     }
