@@ -25,7 +25,8 @@ export function footContact(root: Group, side: "L" | "R") {
   const parent = new Quaternion(),
     rotation = new Quaternion(),
     sole = new Quaternion();
-  let planted = false,
+  let release = 0,
+    planted = false,
     adjusted = false;
   const upper = knee.position.length(),
     lower = boot.position.length();
@@ -46,12 +47,15 @@ export function footContact(root: Group, side: "L" | "R") {
         for (const [i, b] of bones.entries()) b.quaternion.copy(authored[i]);
       adjusted = false;
     },
-    apply(grounded: boolean, reset: boolean) {
-      if (reset || !grounded) planted = false;
+    apply(grounded: boolean, reset: boolean, dt: number) {
+      if (reset || !grounded) {
+        planted = false;
+        release = 0;
+      }
       if (!grounded) return;
       boot.getWorldPosition(goal);
       const floor = root.position.y + 0.082;
-      if (goal.y > floor + 0.026) {
+      if (goal.y > floor + 0.026 && !release) {
         planted = false;
         return;
       }
@@ -62,9 +66,19 @@ export function footContact(root: Group, side: "L" | "R") {
           goal.distanceTo(pin) > 0.105)
       ) {
         planted = false;
-        goal.y = floor + 0.048;
+        release = 0.1;
+      }
+      if (release <= dt + 1e-6) release = 0;
+      if (release > 0) {
+        // Take a short step back to the moving stride, even when stopping.
+        release = Math.max(0, release - dt);
+        const t = 1 - release / 0.1;
+        const height = goal.y;
+        goal.lerp(pin, 1 - t * t * (3 - 2 * t));
+        goal.y = Math.max(height, floor + 0.048 * Math.sin(Math.PI * t));
       } else {
         if (!planted) {
+          if (goal.y > floor + 0.026) return;
           pin.copy(goal);
           pin.y = floor;
           planted = true;

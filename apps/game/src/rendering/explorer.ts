@@ -111,7 +111,7 @@ export function createExplorer({ scene, animations }: GLTF) {
     turn = Math.max(turn - dt, 0);
     for (const foot of feet) foot.restore();
     mixer.update(0);
-    for (const foot of feet) foot.apply(grounded, reset);
+    for (const foot of feet) foot.apply(grounded, reset, dt);
   }
   return {
     root,

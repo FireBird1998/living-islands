@@ -98,3 +98,41 @@ test("the handoff rejects a renamed skin, twisted emblem or scaled pack", async 
     track.values.set(initial);
   }
 });
+
+test("a stop at different stride phases cannot kick a planted boot up for one frame", async () => {
+  const model = await new GLTFLoader().parseAsync(
+    bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length),
+    "",
+  );
+  const actor = createExplorer(model);
+  try {
+    for (const frames of [110, 113, 116, 119, 122, 125, 128]) {
+      actor.root.position.set(0, 0, 0);
+      actor.animate(0, true, 1 / 60, false, 0, true);
+      for (let i = 0; i < frames; i++) {
+        actor.root.position.z -= 0.06;
+        actor.animate(0.06, true, 1 / 60);
+      }
+      const feet = ["BootL", "BootR"].map((name) =>
+        actor.root.getObjectByName(name),
+      );
+      const heights = feet.map(() => []);
+      for (let i = 0; i < 30; i++) {
+        actor.animate(0, true, 1 / 60);
+        feet.forEach((foot, i) => {
+          heights[i].push(foot.getWorldPosition(new Vector3()).y);
+        });
+      }
+      for (const values of heights) {
+        for (let i = 1; i < values.length - 1; i++)
+          assert.ok(
+            values[i] - Math.max(values[i - 1], values[i + 1]) < 0.013,
+            JSON.stringify({ frames, values }),
+          );
+        assert.ok(Math.abs(values.at(-1) - 0.082) < 0.003);
+      }
+    }
+  } finally {
+    actor.dispose();
+  }
+});
