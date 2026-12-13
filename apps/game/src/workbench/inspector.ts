@@ -7,6 +7,7 @@ import { footing } from "../simulation/companion-path.ts";
 import type { FirstLight } from "../world/first-light.ts";
 import { activateFirstLight } from "../world/first-light.ts";
 import type { ActiveFixture } from "../world/static-scene.ts";
+import { explorerPanel } from "./explorer-panel.ts";
 import "./inspector.css";
 
 export interface Readout {
@@ -18,6 +19,9 @@ export interface Readout {
   x: number;
   y: number;
   z: number;
+  yaw: number;
+  cue?: string;
+  returns: number;
   sighting: string;
   discoveries: number;
   companion?: { state: string; x: number; z: number };
@@ -120,7 +124,9 @@ export function inspector(
     get("content").textContent = String(scene.contentRevision);
     get("activation").textContent = String(active.revision);
   }
+  const automation = explorerPanel(panel, () => stage(active));
   function stage(fixture: Fixture) {
+    automation.clear();
     active = fixture;
     apply.disabled = reset.disabled = true;
     delete panel.dataset.session;
@@ -155,7 +161,13 @@ export function inspector(
     get fixture() {
       return active;
     },
-    connect(layout: CliffLayout, quality: string, started: number) {
+    connect(
+      layout: CliffLayout,
+      quality: string,
+      started: number,
+      capture: () => string,
+    ) {
+      const update = automation.connect(layout, capture);
       const scene = layout.source;
       editor.readOnly = false;
       select.replaceChildren(
@@ -173,6 +185,7 @@ export function inspector(
         painted = -Infinity,
         load = 0;
       return (now: number, frame: Readout) => {
+        update?.(now, frame);
         if (!load) load = performance.now() - started;
         if (last && !frame.paused && now > last) times.push(now - last);
         if (times.length > 120) times.shift();
@@ -203,6 +216,7 @@ export function inspector(
       };
     },
     dispose() {
+      automation.clear();
       document.body.classList.remove("inspecting");
       panel.remove();
     },
