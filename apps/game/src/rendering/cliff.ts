@@ -338,10 +338,40 @@ export function createCliff(
   }
   // The same specimen the sightline test uses.
   place(round, 0x263b34, fx, 0.86, fz, 0.046, 0.19, 0.046);
-  for(const sign of [-1,1]){
-    place(round,0x183e43,fx+sign*.145,.938,fz,.17,.36,.041,-sign*1.02);
-    place(round,0xffba32,fx+sign*.115,.92,fz+.012,.14,.26,.04,-sign*1.02);
-    place(round,0xea7824,fx+sign*.09,.803,fz,.16,.125,.035,sign*.5);
+  for (const sign of [-1, 1]) {
+    place(
+      round,
+      0x183e43,
+      fx + sign * 0.145,
+      0.938,
+      fz,
+      0.17,
+      0.36,
+      0.041,
+      -sign * 1.02,
+    );
+    place(
+      round,
+      0xffba32,
+      fx + sign * 0.115,
+      0.92,
+      fz + 0.012,
+      0.14,
+      0.26,
+      0.04,
+      -sign * 1.02,
+    );
+    place(
+      round,
+      0xea7824,
+      fx + sign * 0.09,
+      0.803,
+      fz,
+      0.16,
+      0.125,
+      0.035,
+      sign * 0.5,
+    );
   }
   // Companion scale reference beside the observation patch.
   const front = fz + 2.7;
