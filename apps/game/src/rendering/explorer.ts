@@ -18,7 +18,8 @@ export function createExplorer({ scene, animations }: GLTF) {
     action.setEffectiveWeight(Number(clip.name === "Idle")).play();
   }
   let contact: ReturnType<(typeof feet)[number]["apply"]>;
-  let lastSide: string | undefined;
+  let stride = 0,
+    pace = 0;
   let gait = 0,
     ground = true,
     lastY = 0,
@@ -58,8 +59,13 @@ export function createExplorer({ scene, animations }: GLTF) {
     const run = MathUtils.smoothstep(speed, 4, 6);
     // Share stride phase across gaits. Advance by travelled metres so
     // leaning against a wall never plays a full-speed treadmill cycle.
-    if (ground && moving)
-      gait = (gait + distance / MathUtils.lerp(1.44, 1.84, run)) % 1;
+    if (reset || !ground) stride = pace = 0;
+    if (ground && moving) {
+      const advance = distance / MathUtils.lerp(1.44, 1.84, run);
+      gait = (gait + advance) % 1;
+      stride += advance;
+      pace = speed;
+    }
     const next = !ground
       ? vertical > 0.0001
         ? "Jump"
@@ -114,14 +120,13 @@ export function createExplorer({ scene, animations }: GLTF) {
     for (const foot of feet) foot.restore();
     mixer.update(0);
     contact = undefined;
-    if (reset || !grounded) lastSide = undefined;
-    // The same planted boot may re-anchor during a pivot. Only the
-    // opposite foot can begin the next stride.
     for (const foot of feet) {
-      const plant = foot.apply(grounded, reset, dt);
-      if (plant && moving && !reset && !contact && plant.side !== lastSide) {
+      const plant = foot.apply(grounded, reset, dt, moving);
+      // A full stride has two contacts. Filter tiny re-anchors during
+      // slow stick movement, but allow a short step to settle at rest.
+      if (plant && (stride >= 0.33 || (!moving && pace > 1 && stride >= 0.1))) {
         contact = plant;
-        lastSide = plant.side;
+        stride = 0;
       }
     }
   }

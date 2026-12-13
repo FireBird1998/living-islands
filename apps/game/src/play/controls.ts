@@ -8,6 +8,7 @@ export function bindControls(
   button: HTMLButtonElement,
   clear: () => void,
   panel?: ControlPanel,
+  activatePad?: () => void,
 ) {
   const profile = panel?.profile ?? newProfile();
   const events = new AbortController();
@@ -176,6 +177,7 @@ export function bindControls(
       awaitRelease = buttons.length > 0;
       return;
     }
+    if (pressed.length) activatePad?.();
     if (journal?.pad(pressed) || panel?.pad(pressed)) return;
     if (
       journal &&
@@ -204,6 +206,8 @@ export function bindControls(
       return;
     }
 
+    if ((next.x || next.y || next.look) && !(pad.x || pad.y || pad.look))
+      activatePad?.();
     for (const action of ["x", "y", "look"] as const) {
       if (next[action] !== pad[action])
         session.queue({

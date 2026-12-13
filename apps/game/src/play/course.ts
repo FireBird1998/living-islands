@@ -83,6 +83,7 @@ export function startCourse(
       previous = current;
     },
     panel,
+    sound?.activatePad,
   );
   const capture = new URLSearchParams(location.search).has("trace");
   function step(data: Step) {

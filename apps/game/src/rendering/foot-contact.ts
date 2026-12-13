@@ -25,6 +25,7 @@ export function footContact(root: Group, side: "L" | "R") {
   const parent = new Quaternion(),
     rotation = new Quaternion(),
     sole = new Quaternion();
+  let swinging = false;
   let release = 0,
     planted = false,
     adjusted = false;
@@ -47,15 +48,19 @@ export function footContact(root: Group, side: "L" | "R") {
         for (const [i, b] of bones.entries()) b.quaternion.copy(authored[i]);
       adjusted = false;
     },
-    apply(grounded: boolean, reset: boolean, dt: number) {
+    apply(grounded: boolean, reset: boolean, dt: number, moving: boolean) {
       if (reset || !grounded) {
         planted = false;
         release = 0;
+        swinging = false;
       }
       if (!grounded) return;
       let landed = false;
       boot.getWorldPosition(goal);
       const floor = root.position.y + 0.082;
+      // Only the animated swing arms a strike. IK pin adjustments never
+      // arm it, and the sole may settle after movement input stops.
+      if (!reset && moving && goal.y > floor + 0.052) swinging = true;
       if (goal.y > floor + 0.026 && !release) {
         planted = false;
         return;
@@ -82,7 +87,8 @@ export function footContact(root: Group, side: "L" | "R") {
           if (goal.y > floor + 0.026) return;
           pin.copy(goal);
           pin.y = floor;
-          landed = true;
+          landed = swinging;
+          swinging = false;
           planted = true;
         }
         goal.copy(pin);

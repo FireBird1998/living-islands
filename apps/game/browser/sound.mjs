@@ -130,6 +130,7 @@ export async function verifySound({
   await page.waitForTimeout(640);
   const callPeak = await page.evaluate(() => window.peak());
   assert.equal(callPeak > 0, !muted);
+  assert.equal((await read()).sound.sources, muted ? 3 : 7);
   await page.waitForTimeout(5400);
   assert.equal((await read()).sound.sources, 3);
   await stopMix();
@@ -167,5 +168,20 @@ export async function verifySound({
     assert.equal(reset.state, "idle");
     if (i < 4) await prepare(page, read, muted);
   }
-  return { peak, callPeak, captions, cue, resets };
+  // No keyboard or pointer action since the last reset.
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, "getGamepads", {
+      value: () => [{ connected: true, axes: [0, -0.7, 0, 0], buttons: [] }],
+    }),
+  );
+  await page.waitForFunction(() => window.buses.length === 1);
+  await page.waitForTimeout(240);
+  const pad = (await read()).sound;
+  if (pad.state === "suspended")
+    assert.match(
+      await page.locator(".sound-hint").textContent(),
+      /press a key/,
+    );
+  else assert.equal(pad.state, "running");
+  return { peak, callPeak, captions, cue, resets, pad };
 }

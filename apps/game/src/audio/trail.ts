@@ -21,7 +21,19 @@ export function trailSound(layout: CliffLayout, profile: Profile) {
   const caption = document.createElement("div");
   caption.className = "trail-caption";
   caption.setAttribute("role", "status");
-  (document.querySelector("nav") ?? document.body).append(caption);
+  const hint = document.createElement("span");
+  hint.className = "sound-hint";
+  hint.setAttribute("role", "status");
+  (document.querySelector("nav") ?? document.body).append(caption, hint);
+  function explain() {
+    const message =
+      context?.state === "running" || profile.muted
+        ? ""
+        : context
+          ? "Tap or press a key to enable sound."
+          : "Audio unavailable.";
+    if (hint.textContent !== message) hint.textContent = message;
+  }
   const [x, , z] = layout.source.landmarks.Waterfall.position;
   const falls = { x, z };
   let mix: ReturnType<typeof makeMix> | undefined,
@@ -32,9 +44,13 @@ export function trailSound(layout: CliffLayout, profile: Profile) {
       try {
         context = new AudioContext();
         mix = makeMix(context);
+        context.addEventListener("statechange", explain, {
+          signal: events.signal,
+        });
       } catch {
         void context?.close().catch(() => {});
         context = undefined;
+        explain();
         return;
       }
     }
@@ -54,7 +70,14 @@ export function trailSound(layout: CliffLayout, profile: Profile) {
     if (caption.textContent !== text) caption.textContent = text;
   }
   return {
+    activatePad() {
+      if (!context) {
+        activate();
+        explain();
+      }
+    },
     update({ tick, ear, yaw, speed, foot, companion, passage }: Frame) {
+      if (context && context.state !== "running") explain();
       const water = bearing(ear, yaw, falls);
       mix?.update(profile, water.pan, water.distance, speed);
       if (
@@ -127,6 +150,7 @@ export function trailSound(layout: CliffLayout, profile: Profile) {
       mix?.dispose();
       mix = undefined;
       caption.remove();
+      hint.remove();
     },
   };
 }
