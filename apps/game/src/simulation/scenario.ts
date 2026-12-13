@@ -77,10 +77,11 @@ export function decodeScenario(input: unknown): Scenario {
   const id = identifier(data.id, "id");
   const seed = natural(data.seed, "seed");
   const contentRevision = natural(data.contentRevision, "contentRevision");
-  if (!Array.isArray(data.entities))
+  const sourceEntities = data.entities;
+  if (!Array.isArray(sourceEntities))
     throw new TypeError("entities: expected array");
   const seen = new Set<EntityId>();
-  const entities = Array.from(data.entities, (item, index): Entity => {
+  const entities = Array.from(sourceEntities, (item, index): Entity => {
     const path = `entities[${index}]`;
     const entity = record(item, path);
     const entityId = identifier(entity.id, `${path}.id`);

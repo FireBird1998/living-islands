@@ -72,3 +72,12 @@ test("the accepted record uses the same coordinates that passed validation", () 
   });
   assert.deepEqual(decodeScenario(source), valid);
 });
+
+test("decoding uses the entity list that passed the array check", () => {
+  const source = structuredClone(valid);
+  let reads = 0;
+  Object.defineProperty(source, "entities", {
+    get: () => (++reads === 1 ? valid.entities : null),
+  });
+  assert.deepEqual(decodeScenario(source), valid);
+});
