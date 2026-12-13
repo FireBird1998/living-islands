@@ -14,7 +14,8 @@
     "check": "pnpm lint && pnpm typecheck && pnpm test",
     "build": "pnpm --filter @living-islands/game build",
     "preview": "pnpm --filter @living-islands/game preview",
-    "test:browser": "pnpm --filter @living-islands/game test:browser"
+    "test:browser": "pnpm --filter @living-islands/game test:browser",
+    "validate:assets": "node apps/game/assets/verify.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11"
