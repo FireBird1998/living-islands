@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { arch, cpus, platform, release } from "node:os";
 import { chromium } from "playwright";
 import { createServer } from "vite";
 import { cliffLayout } from "../src/simulation/cliff-layout.ts";
@@ -84,10 +86,25 @@ try {
         JSON.stringify(pose),
       );
   }
-  const url = `${server.resolvedUrls.local[0]}cliff.html?trace`;
+  const url = `${server.resolvedUrls.local[0]}cliff.html?trace&scale`;
+  const buildPage = await page.request.get(
+    `${server.resolvedUrls.local[0]}workbench.html`,
+  );
+  const build = (await buildPage.text()).match(
+    /id="build">([a-f0-9]{12})</,
+  )?.[1];
+  assert.ok(build);
+  const commit = execFileSync("git", ["rev-parse", "HEAD"], {
+    encoding: "utf8",
+  }).trim();
   await page.goto(url);
   await canvas.waitFor({ timeout: 20000 });
   await page.waitForTimeout(500);
+  const renderer = await canvas.evaluate((node) => {
+    const gl = node.getContext("webgl2");
+    const ext = gl.getExtension("WEBGL_debug_renderer_info");
+    return ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : "undisclosed";
+  });
   await shot("ridge");
   const route = layout.trail.slice(1);
   const stops = new Map([
@@ -116,6 +133,15 @@ try {
     `${dir}/walk.json`,
     JSON.stringify(
       {
+        commit,
+        build,
+        machine: cpus()[0].model,
+        os: [platform(), release(), arch()].join(" "),
+        mode: process.env.LOCAL_CHROME
+          ? "Chrome with GPU enabled"
+          : "Chromium with SwiftShader",
+        renderer,
+        scaleStudy: true,
         browser: browser.version(),
         seed: scene.seed,
         revision: scene.contentRevision,

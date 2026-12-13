@@ -41,6 +41,26 @@ export function cliffLayout(scene: FirstLight, blocked = false) {
   }
   const near = bz + 4,
     far = bz - 4;
+  if (near >= sz - 1 || Math.abs(bx - sx) > 6.5 || bx < -16.5 || bx > 12.5)
+    throw new Error(
+      `placement · ${Bridge.id}: connect both banks beyond the spawn`,
+    );
+  if (lz >= far - 1 || lx < -17 || lx > 13)
+    throw new Error(
+      `placement · ${Lookout.id}: keep the outlook on the far bank`,
+    );
+  if (fz <= near || fz >= sz || Math.abs(fx - sx) > 7)
+    throw new Error(
+      `placement · ${Observation.id}: keep the patch between the ridge and crossing`,
+    );
+  if (cx - 4.7 < -18 || cx + 3.5 > 14 || cz + 2 >= far || cz - 4 <= lz - 4)
+    throw new Error(
+      `placement · ${Cottage.id}: leave room for the mill and path on the far bank`,
+    );
+  if (wx - 3 < -18 || wx + 2 > 14 || wz >= far || wz - 3.9 <= lz - 4)
+    throw new Error(
+      `placement · ${Waterfall.id}: leave room for the cascade on the far bank`,
+    );
   box("bank", sx, (near + sz + 5) / 2, 16, 1, sz + 5 - near, -0.5);
   box("bank", -2, (far + lz - 4) / 2, 32, 1, far - lz + 4, -0.5);
   box("deck", bx, bz, 3, 0.28, 8, -0.14);
@@ -75,6 +95,28 @@ export function cliffLayout(scene: FirstLight, blocked = false) {
     [wx - 2, wz - 2],
     [lx, lz],
   ];
+  const owners = [
+    Spawn,
+    Spawn,
+    Observation,
+    Bridge,
+    Bridge,
+    Bridge,
+    Bridge,
+    Cottage,
+    Cottage,
+    Cottage,
+    Waterfall,
+    Lookout,
+  ];
+  for (const [index, [x, z]] of trail.entries()) {
+    if (index === 0) continue;
+    const [px, pz] = trail[index - 1];
+    if (Math.hypot(x - px, z - pz) < 0.1)
+      throw new Error(
+        `placement · ${owners[index].id}: separate consecutive stops by at least 0.1 m`,
+      );
+  }
   return { solids, trail, blocked };
 }
 export type CliffLayout = ReturnType<typeof cliffLayout>;

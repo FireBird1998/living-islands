@@ -108,3 +108,23 @@ test("the cottage doorway, waterfall pool and flowers are approachable on the de
     actor.dispose();
   }
 });
+
+test("an infeasible edit preserves the active cliff and names the anchor", () => {
+  const current = activateFirstLight(null, source, 0).active;
+  for (const [before, after, anchor] of [
+    ["1, -17", "1, 4", /footbridge/],
+    ["1, -17", "20, -17", /footbridge/],
+    ["9, -38", "10, -31", /outlook/],
+    ["9, -38", "10, -5", /outlook/],
+    ["-3, -9", "-1.4, -1", /flower-patch/],
+  ]) {
+    const result = activateFirstLight(
+      current,
+      source.replace(before, after),
+      1,
+    );
+    assert.equal(result.accepted, false, after);
+    assert.equal(result.active, current);
+    assert.match(result.diagnostic, anchor);
+  }
+});

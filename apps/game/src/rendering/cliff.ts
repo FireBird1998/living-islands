@@ -19,7 +19,11 @@ import type { CliffLayout, Solid } from "../simulation/cliff-layout";
 import type { FirstLight } from "../world/first-light";
 
 // Deliberately simple silhouettes. Every walkable face comes from the physics layout.
-export function createCliff(sceneData: FirstLight, layout: CliffLayout) {
+export function createCliff(
+  sceneData: FirstLight,
+  layout: CliffLayout,
+  scaleStudy = false,
+) {
   const scene = new Scene();
 
   scene.fog = new Fog(0xffefce, 12, 114);
@@ -408,6 +412,28 @@ export function createCliff(sceneData: FirstLight, layout: CliffLayout) {
       10,
       15,
     );
+  if (scaleStudy) {
+    // Static silhouette only. Keep the open sky clear in normal traversal.
+    const x = 26,
+      y = 5,
+      z = -88;
+    place(stone, 0x244677, x, y, z, 21, 5, 5, 0.17);
+    place(stone, 0x244677, x - 10, y - 0.8, z, 10, 2, 2, -0.19);
+    for (const side of [-1, 1]) {
+      place(
+        stone,
+        0x254e78,
+        x - 14,
+        y + 0.55 + side * 0.85,
+        z,
+        5,
+        1.3,
+        2,
+        side * 0.5,
+      );
+      place(stone, 0x34537d, x + 2, y - 2.1, z + side * 2, 10, 1, 1.9, 0.48);
+    }
+  }
   for (const [shape, parts] of batches) {
     const mesh = new InstancedMesh(shape, mat, parts.length);
     parts.forEach(({ color, matrix }, i) => {

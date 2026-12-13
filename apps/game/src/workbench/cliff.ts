@@ -32,7 +32,7 @@ async function start() {
   const host = document.querySelector("main") as HTMLElement;
   const view = mountViewport(
     host,
-    () => createCliff(scene, layout),
+    () => createCliff(scene, layout, query.has("scale")),
     () => fail("Graphics lost. Reload to restart."),
   );
   if (!view) return fail("This scene needs WebGL 2.");
