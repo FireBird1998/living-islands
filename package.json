@@ -22,6 +22,7 @@
     "test:lumi": "pnpm --filter @living-islands/game exec node browser/character.mjs --lumi",
     "test:explorer": "pnpm --filter @living-islands/game exec node browser/character.mjs",
     "test:controls": "ROUTE_INPUT=keyboard pnpm test:cliff && ROUTE_INPUT=pad pnpm test:cliff",
+    "test:water": "pnpm --filter @living-islands/game exec node browser/grove.mjs --water",
     "test:meadow": "pnpm --filter @living-islands/game exec node browser/grove.mjs --meadow",
     "test:grove": "pnpm --filter @living-islands/game exec node browser/grove.mjs",
     "validate:grove": "node apps/game/assets/verify-grove.mjs",

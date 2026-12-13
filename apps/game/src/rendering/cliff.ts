@@ -17,9 +17,13 @@ import {
 } from "three";
 import type { CliffLayout, Solid } from "../simulation/cliff-layout";
 import type { FirstLight } from "../world/first-light";
+import { atmosphere } from "./atmosphere";
+import { channels, onWater } from "./channels";
 import type { Grove } from "./grove";
 import { plantMeadow } from "./meadow";
 import { type Detail, meadowPlan } from "./meadow-plan";
+import { paintVeil } from "./veil";
+import { paintWater } from "./water";
 
 // Keep the blockout as a matched reference. Both views share the physics layout.
 export function createCliff(
@@ -28,6 +32,7 @@ export function createCliff(
   scaleStudy = false,
   grove?: Grove,
   detail?: Detail,
+  effects?: Detail,
 ) {
   const scene = new Scene();
 
@@ -60,7 +65,13 @@ export function createCliff(
     sun.castShadow = detail === "high";
     sun.shadow.radius = 2.4;
   }
-  const plan = meadowPlan(layout);
+  const air = atmosphere(sun);
+  const streams = effects ? channels(layout) : undefined;
+  const water = streams
+    ? paintWater(scene, air, streams, effects === "high")
+    : undefined;
+  const veil = effects ? paintVeil(scene, air, effects === "high") : undefined;
+  const plan = meadowPlan(layout, streams ? onWater(streams.mill) : undefined);
   const meadow = detail ? plantMeadow(scene, layout, plan, detail) : undefined;
   scene.add(sun, sun.target);
 
@@ -300,6 +311,38 @@ export function createCliff(
         wheel(s);
         break;
       case "cascade":
+        if (streams) {
+          place(cube, 0x79685b, x, y, z, w, h, d, 0, occluder);
+          for (const side of [-1, 1]) {
+            for (let i = 0; i < 5; i++) {
+              place(
+                stone,
+                i % 2 ? 0x645968 : 0x897866,
+                x + side * 1.27,
+                0.46 + i * 0.94,
+                z + 0.76,
+                0.8,
+                1.52,
+                1.48,
+                side * 0.15,
+                occluder,
+              );
+            }
+            place(
+              stone,
+              leaf,
+              x + side * 1.3,
+              h + 0.03,
+              z + 0.42,
+              0.97,
+              0.44,
+              1.9,
+              0,
+              occluder,
+            );
+          }
+          break;
+        }
         place(cube, 0x747679, x, y, z, w, h, d, 0, occluder);
         place(cube, leaf, x, h, z, w + 0.08, 0.22, d + 0.08, 0, occluder);
         for (let i = 0; i < 9; i++) {
@@ -488,79 +531,207 @@ export function createCliff(
   place(round, ivory, 0, 0.255, -0.37, 0.18, 0.2, 0.52, 0, companion);
   place(round, 0xffb536, 0, 0.29, -0.59, 0.18, 0.18, 0.19, 0, companion);
 
-  const [bx, , bz] = sceneData.landmarks.Bridge.position;
-  place(cube, 0x51bbcc, bx - 1, -0.45, bz, 16, 0.42, 8);
-  place(cube, 0x44b9d1, wx + 0.7, 0.02, wz, 2.7, 0.08, 2.6);
-  for (let i = 0; i < 13; i++) {
-    const t = i * 0.21;
-    place(
-      cube,
-      i % 3 === 0 ? 0xccffff : 0x5bceda,
-      14.1,
-      -5,
-      wz - 1.3 + t,
-      0.35,
-      10,
-      0.23,
-    );
-    place(
-      cube,
-      i % 3 === 0 ? 0xccffff : 0x5bceda,
-      8,
-      -5.7,
-      bz - 4 + t * 3,
-      0.4,
-      11,
-      0.68,
-    );
-    place(cube, 0x6ccddc, -8, -5.7, bz - 4 + t * 3, 0.4, 11, 0.68);
-  }
-  // The canopy and the floating cliffs are distance references only.
-  for (let i = 0; i < 15; i++) {
-    const x = i === 0 ? 0 : random() * 150 - 75,
-      z = i === 0 ? -80 : -76 - random() * 42;
-    const size = i === 0 ? 17 : 6 + random() * 7;
-    const y = i === 0 ? 1 : random() * 15 - 10;
-    place(cone, 0x696c86, x, y - size * 0.5, z, size, size, size, Math.PI);
-    place(pole, 0x498876, x, y, z, size, 0.55, size);
-    if (i === 0) {
-      place(pole, wood, x, 4, z, 1.8, 8, 1.8);
-      for (let j = -2; j <= 2; j++)
+  if (streams) {
+    const [cx, , cz] = sceneData.landmarks.Cottage.position;
+    // Tufts along the bank end before the mill race.
+    for (let i = 5; i < streams.mill.length - 1; i++) {
+      const [x, , z, w, d] = streams.mill[i];
+      for (const side of [-1, 1]) {
+        const a = x + side * w,
+          b = z + side * d;
+        if (Math.abs(cx - a) < 2.72 && Math.abs(cz - b) < 2.1) continue;
         place(
           stone,
-          j % 2 ? 0xffb027 : 0xffd13a,
-          x + j * 3,
-          11 - Math.abs(j) * 1.5,
-          z,
-          9,
-          7,
-          8,
+          i % 2 ? 0x77646a : 0x7c745e,
+          a,
+          0.07,
+          b,
+          0.5,
+          0.35,
+          0.69,
+          i * 0.32,
         );
+        place(stone, 0x759d42, a, 0.18, b, 0.41, 0.18, 0.54, i * 0.21);
+      }
     }
+    const [lip, , mid] = streams.crossing[0];
+    for (let j = 0; j < 13; j++) {
+      const h = 0.46 + 0.15 * Math.sin(j * 1.4);
+      place(
+        stone,
+        j % 2 ? 0x988171 : 0x755f5b,
+        lip - 0.05,
+        -0.66,
+        mid - 3.8 + j * 0.626,
+        0.99,
+        1.32 + h,
+        0.96,
+        0,
+      );
+      place(
+        stone,
+        0x709849,
+        lip - 0.02,
+        h / 2 - 0.08,
+        mid - 3.8 + j * 0.626,
+        0.94,
+        0.24,
+        0.92,
+      );
+    }
+    // Vary the silhouette all the way around the outlook.
+    for (let i = 0; i < 22; i++) {
+      const angle = i * 2.4;
+      const radius = 57 + random() * 34;
+      const x = i === 0 ? 0 : Math.sin(angle) * radius;
+      const z = i === 0 ? -80 : -19 - Math.cos(angle) * radius;
+      if (i > 0 && Math.abs(x) < 18 && z < -40) continue;
+      const size = i === 0 ? 18 : 3 + random() * 9;
+      const y = i === 0 ? 0.35 : random() * 10 - 7;
+      place(stone, 0x535373, x, y - size * 0.43, z, size, size, size * 0.9);
+      place(stone, 0x519375, x, y, z, size * 1.1, size * 0.2, size);
+      for (let j = 0; j < 8; j++) {
+        const a = x + size * 0.38 * Math.sin(j * 2.4),
+          b = z + size * 0.35 * Math.cos(j * 2.4);
+        place(
+          stone,
+          j % 2 ? 0x605878 : 0x484969,
+          a,
+          y - size * 0.38,
+          b,
+          size * 0.33,
+          size * (0.51 + random() * 0.34),
+          size * 0.34,
+        );
+        place(
+          stone,
+          0x5c9766,
+          a,
+          y + 0.15,
+          b,
+          size * 0.4,
+          size * 0.15,
+          size * 0.4,
+        );
+        if (j % 3 === 0)
+          place(
+            stone,
+            0x338077,
+            a,
+            y + size * 0.12,
+            b,
+            size * 0.19,
+            size * 0.27,
+            size * 0.17,
+          );
+      }
+      if (i === 0) {
+        place(pole, wood, x, 4, z, 1.7, 6, 1.7);
+        for (let j = 0; j < 38; j++) {
+          const r = Math.sqrt(j / 38);
+          const dx = Math.cos(j * 2.4) * r * 8.3;
+          const dz = Math.sin(j * 2.4) * r * 4.6;
+          const h = 9.6 - r * r * 3 + 0.7 * random();
+          place(
+            stone,
+            [0xffad27, 0xffcc31, 0xffd655, 0xffa637][j % 4],
+            x + dx,
+            h,
+            z + dz,
+            4.7,
+            2.9,
+            4.3,
+          );
+          if (j % 4 === 0)
+            place(
+              pole,
+              wood,
+              x + dx * 0.47,
+              5,
+              z + dz * 0.44,
+              0.6,
+              Math.hypot(5, dx),
+              0.65,
+              -Math.atan2(dx, 5),
+            );
+        }
+      }
+    }
+  } else {
+    const [bx, , bz] = sceneData.landmarks.Bridge.position;
+    place(cube, 0x51bbcc, bx - 1, -0.45, bz, 16, 0.42, 8);
+    place(cube, 0x44b9d1, wx + 0.7, 0.02, wz, 2.7, 0.08, 2.6);
+    for (let i = 0; i < 13; i++) {
+      const t = i * 0.21;
+      place(
+        cube,
+        i % 3 === 0 ? 0xccffff : 0x5bceda,
+        14.1,
+        -5,
+        wz - 1.3 + t,
+        0.35,
+        10,
+        0.23,
+      );
+      place(
+        cube,
+        i % 3 === 0 ? 0xccffff : 0x5bceda,
+        8,
+        -5.7,
+        bz - 4 + t * 3,
+        0.4,
+        11,
+        0.68,
+      );
+      place(cube, 0x6ccddc, -8, -5.7, bz - 4 + t * 3, 0.4, 11, 0.68);
+    }
+    // The canopy and the floating cliffs are distance references only.
+    for (let i = 0; i < 15; i++) {
+      const x = i === 0 ? 0 : random() * 150 - 75,
+        z = i === 0 ? -80 : -76 - random() * 42;
+      const size = i === 0 ? 17 : 6 + random() * 7;
+      const y = i === 0 ? 1 : random() * 15 - 10;
+      place(cone, 0x696c86, x, y - size * 0.5, z, size, size, size, Math.PI);
+      place(pole, 0x498876, x, y, z, size, 0.55, size);
+      if (i === 0) {
+        place(pole, wood, x, 4, z, 1.8, 8, 1.8);
+        for (let j = -2; j <= 2; j++)
+          place(
+            stone,
+            j % 2 ? 0xffb027 : 0xffd13a,
+            x + j * 3,
+            11 - Math.abs(j) * 1.5,
+            z,
+            9,
+            7,
+            8,
+          );
+      }
+    }
+    for (let i = 0; i < 85; i++) {
+      place(
+        round,
+        0xfff4ed,
+        random() * 160 - 80,
+        -8 + random() * 5,
+        -55 - random() * 47,
+        9 + random() * 17,
+        6 + random() * 4,
+        11,
+      );
+    }
+    for (let i = 0; i < 140; i++)
+      place(
+        round,
+        0xfff5ee,
+        random() * 160 - 80,
+        -10 - random() * 6,
+        random() * 160 - 100,
+        12 + random() * 15,
+        10,
+        15,
+      );
   }
-  for (let i = 0; i < 85; i++) {
-    place(
-      round,
-      0xfff4ed,
-      random() * 160 - 80,
-      -8 + random() * 5,
-      -55 - random() * 47,
-      9 + random() * 17,
-      6 + random() * 4,
-      11,
-    );
-  }
-  for (let i = 0; i < 140; i++)
-    place(
-      round,
-      0xfff5ee,
-      random() * 160 - 80,
-      -10 - random() * 6,
-      random() * 160 - 100,
-      12 + random() * 15,
-      10,
-      15,
-    );
   if (scaleStudy) {
     // Static silhouette only. Keep the open sky clear in normal traversal.
     const x = 26,
@@ -594,8 +765,13 @@ export function createCliff(
   }
   return {
     scene,
-    environment: meadow?.update,
+    environment(seconds: number, reduced: boolean, x: number, z: number) {
+      meadow?.update(seconds, reduced, x, z);
+      air.seconds.value = reduced ? 0 : seconds;
+    },
     dispose() {
+      water?.();
+      veil?.();
       meadow?.dispose();
       scene.traverse((o) => {
         if (o instanceof InstancedMesh) o.dispose();

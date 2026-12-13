@@ -158,6 +158,12 @@ Open `/cliff.html?seed=42&quality=high` and repeat with `quality=low`. High is t
 
 Run `LOCAL_CHROME=1 pnpm test:meadow`. Compare the ridge, flower patch and outlook in `.workspace/l13/`. The study matches camera matrices, tests moving and still frames, and records draw calls and triangles for each quality in `compared.json`. Counts include shadow passes and exclude the explorer and companion. Inspect `study.webm` for the moving close view. Run `LOCAL_CHROME=1 pnpm test:controls` for actual walks and `LOCAL_CHROME=1 pnpm test:journal` for the discovery with reduced motion at both qualities. For an exported checkout set `LI_GAME_REVISION` to the source commit.
 
+### Inspect the stream and Veil
+
+Use `/cliff.html?seed=42` in development. Look east from the bridge at the mill race. Follow the trail around the cottage to the waterfall. At the outlook, drag to turn through a full circle. The lit spray, mill channel and cloud banks are visual effects. They do not affect footing or observation. Low reduces the spray and cloud mesh detail, and skips the water glints. Reduced motion stops the moving water texture, spray and drifting sky.
+
+Run `LOCAL_CHROME=1 pnpm test:water` for the six camera pairs, a close view through the mist and an eight-second panorama for each setting. The study holds grass and shadows on High while changing the water and sky. Compare the two runs in `.workspace/l14/compared.json` and inspect `study.webm`. Frame timestamps include browser recording overhead. Use `LOCAL_CHROME=1 pnpm test:cliff` for an uninterrupted walk and return with the real player controls. See the meadow instructions for revision tagging in archives.
+
 ### Read the First Light field journal
 
 Open `/cliff.html?seed=42` in the development server. Press J or View to read the empty page. Return with Escape, B or **Back to the trail**. Approach the violet flowers on the left until **Observe** appears, then use E, X or the button. Open the book again. The new observation becomes a known entry after reading. Each walk starts fresh. Add `&missing-media` to check the text fallback. The D-pad scrolls enlarged pages.

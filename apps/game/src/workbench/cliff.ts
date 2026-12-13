@@ -48,16 +48,14 @@ async function start() {
     return;
   }
   const host = document.querySelector("main") as HTMLElement;
+  const detail = grove
+    ? query.get("quality") === "low"
+      ? "low"
+      : "high"
+    : undefined;
   const view = mountViewport(
     host,
-    () =>
-      createCliff(
-        scene,
-        layout,
-        query.has("scale"),
-        grove,
-        grove ? (query.get("quality") === "low" ? "low" : "high") : undefined,
-      ),
+    () => createCliff(scene, layout, query.has("scale"), grove, detail, detail),
     () => fail("Graphics lost. Reload to restart."),
   );
   if (!view) {
