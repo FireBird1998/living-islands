@@ -1,0 +1,41 @@
+body {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  color: #fff5d9;
+  background: radial-gradient(
+    ellipse at 50% 35%,
+    #18484b,
+    #0d3036 55%,
+    #081f28
+  );
+  text-align: center;
+  font-family: system-ui, sans-serif;
+}
+
+svg,
+p {
+  color: #f6cd83;
+}
+
+p {
+  margin: 2rem 0 0.5rem;
+  font-weight: 600;
+  font-size: 0.75rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0 0 1.5rem;
+  font:
+    normal clamp(2.5rem, 11vw, 6rem) / 1.1 Georgia,
+    serif;
+  letter-spacing: -0.045em;
+}
+
+output {
+  font-size: 0.9375rem;
+  color: #ace0d0;
+}
