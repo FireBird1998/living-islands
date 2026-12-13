@@ -217,3 +217,19 @@ Open the [live inspector](#inspect-the-live-scene) and select **Run from spawn**
 **Save trace** keeps a local JSON record of the build, seed, session, attempted input edges at their dispatch ticks, completed steps and first failure. The clock pauses while the book is open, so its timeout uses elapsed time. A second without forward progress while walking ends that step early. **Save frame** captures the scene on the failure frame. Keep the matching source link with traces from edited scenarios.
 
 Run `LOCAL_CHROME=1 pnpm test:journey` for the abort, two passes and a deliberate blocked crossing. Inspect `.workspace/l18/` for the trace files, consumed simulation inputs, screenshots and browser recording. The runner sends keyboard events through the page. It never moves the explorer directly, writes a discovery or advances the simulation clock.
+
+### Check the integrated First Light route
+
+Use a local checkout and the installed Chrome browser with GPU acceleration. Set `LOCAL_CHROME=1` for the following checks. Keep the reports and recordings under the ignored `.workspace/` directory.
+
+| Command | What to verify | Evidence folder |
+| --- | --- | --- |
+| `pnpm test:controls` | Keyboard and simulated gamepad walks, held controls across pause, disconnect, remapped jumps, reduced camera movement and edge recovery | `l05/keyboard`, `l05/pad` |
+| `pnpm test:recovery` | A missing model stops loading safely. Restore it and reload. Walk, drag to turn, pause, try dragging and resume. The heading should stay fixed during pause. | `l22` |
+| `pnpm test:journal` | Focus, keyboard and simulated controller return, enlarged text, missing illustration and virtual reader output | `l11` |
+| `pnpm test:muted` | Visible directional captions and silence through the encounter | `l16/muted` |
+| `pnpm test:inspector` | Reject an invalid edit without replacing the current walk, apply a valid edit and reset | `l17` |
+| `pnpm test:journey` | Abort, two full automated walks and a deliberate obstruction | `l18` |
+| `pnpm test:first-light` | Ordinary route, scene detail changes, fresh session and a detour that crosses before observing | `l19` |
+
+Run `pnpm verify:classic` separately with the Playwright browser installed. The build test checks that the normal bundle omits the workbench, inspector and automated explorer. The virtual reader exercises the journal. Assess native screen reader behaviour and physical controller feel separately.
