@@ -120,6 +120,9 @@ export class FixedSession {
 
   // A fixture inspection is the smallest revisioned effect for the training ground.
   apply(command: Command): CommandResult {
+    // Finish reading caller-owned data before checking the active revision.
+    const { sessionId, expectedRevision, actor, action, target, requestId } =
+      command;
     const { revision, scenario, id } = this.#session;
     const reject = (reason: string): CommandResult => ({
       accepted: false,
@@ -128,10 +131,14 @@ export class FixedSession {
     });
     if (this.#disposed) return reject("disposed");
     if (this.#paused) return reject("paused");
-    const stale = checkRevision(this.#session, command);
+    const stale = checkRevision(this.#session, { sessionId, expectedRevision });
     if (stale) return reject(stale);
-    const { actor, action, target, requestId } = command;
-    if (!requestId || this.#events.has(requestId))
+
+    if (
+      typeof requestId !== "string" ||
+      !requestId ||
+      this.#events.has(requestId)
+    )
       return reject("invalid-or-duplicate-request");
     if (action !== "inspect") return reject("unknown-action");
     if (!scenario.entities.some((e) => e.id === actor && e.kind === "spawn"))

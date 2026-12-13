@@ -238,3 +238,23 @@ test("queued input preserves exactly the normalized fields it validated", () => 
   );
   assert.equal(reads, 1);
 });
+
+test("a nested command cannot commit twice at the same revision", () => {
+  const driver = new FixedSession("run", source);
+  const outer = {
+    ...intent,
+    get actor() {
+      assert.equal(
+        driver.apply({ ...intent, requestId: "nested" }).accepted,
+        true,
+      );
+      return intent.actor;
+    },
+  };
+  assert.equal(driver.apply(outer).reason, "stale-revision");
+  assert.deepEqual(
+    driver.events.map((e) => e.id),
+    ["run/nested"],
+  );
+  assert.equal(driver.session.revision, 1);
+});
