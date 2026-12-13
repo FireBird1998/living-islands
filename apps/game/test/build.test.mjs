@@ -12,6 +12,14 @@ test("the production page references a bundled entry and local styles", async ()
   const styles = output.find((file) => file.fileName.endsWith(".css"));
 
   assert.ok(page && entry && styles);
+  for (const file of output) {
+    assert.doesNotMatch(file.fileName, /workbench/i);
+    if (file.type === "chunk")
+      assert.doesNotMatch(
+        file.code,
+        /Developer workbench|Restored grove|Dense woodland/,
+      );
+  }
   assert.ok(page.source.includes(`src="/${entry.fileName}"`));
   assert.ok(page.source.includes(`href="/${styles.fileName}"`));
   assert.doesNotMatch(page.source, /(?:src|href)="(?:https?:)?\/\//);
