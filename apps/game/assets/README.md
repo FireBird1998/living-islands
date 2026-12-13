@@ -9,7 +9,7 @@ blender --background --factory-startup --python-exit-code 1 --python apps/game/a
 pnpm validate:assets
 ```
 
-The export produces three uncompressed binary glTF files with matching JSON catalogues. The valid reference must pass. A double-height export and a second export missing its socket must fail. The test also mutates catalogue entries in memory to verify missing credit, duplicate IDs and source revision checks. A damaged file must fail the digest check. Re-export after changing the generator.
+The export produces six uncompressed binary glTF files with matching JSON catalogues. The valid reference must pass. The other exports must fail for incorrect height, incorrect width, reversed facing, a rotated socket and a missing socket respectively. The test also mutates catalogue entries in memory to verify missing credit, duplicate IDs and source revision checks. A damaged file must fail the digest check. Re-export after changing the generator.
 
 ## Authoring guide
 

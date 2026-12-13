@@ -64,5 +64,14 @@ export("reference")
 post.scale.z = 2
 export("wrong-scale")
 post.scale.z = 1
+post.scale.x = 2
+export("wrong-width")
+post.scale.x = 1
+post.rotation_euler.z = 3.14159265
+export("reversed")
+post.rotation_euler.z = 0
+socket.rotation_euler.z = 3.14159265
+export("twisted-socket")
+socket.rotation_euler.z = 0
 bpy.data.objects.remove(socket, do_unlink=True)
 export("missing-socket")

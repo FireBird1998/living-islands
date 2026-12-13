@@ -1,12 +1,23 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { Box3, LoadingManager, Vector3 } from "three";
+import { Box3, LoadingManager, Matrix4, Vector3 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 const directory = new URL("../../../.workspace/f04/", import.meta.url);
 
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const close = (a, b) => a.distanceTo(b) < 0.0001;
+
+function checkAlignment(node, y) {
+  const expected = new Matrix4().makeTranslation(0, y, 0);
+  if (
+    node.matrixWorld.elements.some(
+      (value, index) => Math.abs(value - expected.elements[index]) > 0.0001,
+    )
+  ) {
+    throw new Error(`${node.name}: unexpected world orientation or scale`);
+  }
+}
 
 export async function validateReference(entries, bytes) {
   if (!Array.isArray(entries) || !entries.length)
@@ -61,7 +72,12 @@ export async function validateReference(entries, bytes) {
   const size = bounds.getSize(new Vector3());
   const origin = new Vector3();
   if (!close(size, new Vector3(0.2, 1, 0.2)))
-    throw new Error(`Wrong scale: expected 1 m height, got ${size.y} m`);
+    throw new Error(
+      `Wrong scale: expected XYZ 0.2 x 1 x 0.2 m, got ${size
+        .toArray()
+        .map((x) => Number(x.toFixed(6)))
+        .join(" x ")} m`,
+    );
   if (
     !close(post.getWorldPosition(new Vector3()), origin) ||
     !close(bounds.min, new Vector3(-0.1, 0, -0.1))
@@ -74,6 +90,8 @@ export async function validateReference(entries, bytes) {
     !close(socket.getWorldPosition(new Vector3()), new Vector3(0, 1, 0))
   )
     throw new Error("Missing or misplaced SocketTop");
+  checkAlignment(post, 0);
+  checkAlignment(socket, 1);
   const triangles =
     (post.geometry.index ?? post.geometry.attributes.position).count / 3;
   if (triangles !== 12 || entry.triangles !== triangles)

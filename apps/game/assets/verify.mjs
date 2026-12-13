@@ -44,3 +44,19 @@ await expectFailure(
   { entries: [{ ...entries[0], sourceRevision: "" }], bytes },
   /Source revision/,
 );
+
+await expectFailure(
+  "wrong width",
+  await readReference("wrong-width"),
+  /got 0\.4 x 1 x 0\.2 m/,
+);
+await expectFailure(
+  "reversed post",
+  await readReference("reversed"),
+  /ScalePost: unexpected world orientation/,
+);
+await expectFailure(
+  "twisted socket",
+  await readReference("twisted-socket"),
+  /SocketTop: unexpected world orientation/,
+);
