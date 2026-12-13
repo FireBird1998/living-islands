@@ -37,7 +37,8 @@
     "test:workbench": "pnpm --filter @living-islands/game exec node browser/workbench.mjs",
     "test:journal": "pnpm --filter @living-islands/game exec node browser/journal.mjs",
     "test:scale": "pnpm --filter @living-islands/game exec node browser/scale.mjs",
-    "verify:classic": "node apps/game/browser/verify.mjs"
+    "verify:classic": "node apps/game/browser/verify.mjs",
+    "test:recovery": "pnpm --filter @living-islands/game exec node browser/recovery.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11"
