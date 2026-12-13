@@ -4,6 +4,7 @@ import test from "node:test";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import catalogue from "../assets/lumi.json" with { type: "json" };
 import { measureLumi, validateLumi } from "../assets/validate-lumi.mjs";
+import { createLumi } from "../src/rendering/lumi.ts";
 
 test("Lumi keeps contact and switches wait, follow and an interrupted fade without a pose jump", async () => {
   const report = await validateLumi();
@@ -50,4 +51,29 @@ test("a duplicate skin or incorrect rigid joint weights fail validation", async 
   skinWeight.setY(1, 0);
   skinIndex.setZ(1, 99);
   assert.throws(() => measureLumi(asset, catalogue), /joint index/);
+});
+
+test("the route advances Lumi by a full stride at sprint speed and releases the glance", async () => {
+  const asset = await loadLumi();
+  const actor = createLumi(asset);
+  const pose = { x: 0, z: 0, heading: 0, travelled: 0, clip: "Follow" };
+  const paw = asset.scene.getObjectByName("PawForeL");
+  for (let i = 0; i < 30; i++) actor.show(pose, pose, 1, 1 / 60, false, false);
+  const localPaw = () =>
+    actor.root.worldToLocal(paw.getWorldPosition(paw.position.clone()));
+  const start = localPaw();
+  for (let i = 0; i < 4; i++) {
+    pose.travelled += 0.12;
+    pose.z += 0.12;
+    actor.show(pose, pose, 1, 1 / 60, false, false);
+    if (i === 1) assert.ok(start.distanceTo(localPaw()) > 0.01);
+  }
+  assert.ok(start.distanceTo(localPaw()) < 0.0001);
+  assert.equal(actor.root.position.z, 0.48);
+  pose.clip = "Wait";
+  for (let i = 0; i < 45; i++) actor.show(pose, pose, 1, 1 / 60, true, false);
+  assert.ok(actor.pitch < -0.5);
+  for (let i = 0; i < 60; i++) actor.show(pose, pose, 1, 1 / 60, false, false);
+  assert.ok(Math.abs(actor.pitch) < 0.001);
+  actor.dispose();
 });

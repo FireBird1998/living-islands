@@ -178,9 +178,15 @@ The session checks range and sightlines before recording a discovery. The OpenUI
 
 After the browser setup run `LOCAL_CHROME=1 pnpm test:journal` with installed Chrome, or omit the variable for Playwright Chromium. Inspect `.workspace/l11/journal.json`, the PNGs and `journal.webm`. The trace includes poses, the accessibility tree and Guidepup virtual screen reader phrases. It checks heading, observation, description and return button order, repeated remounts, camera rotation, focus recovery and a rapid Observe then Journal. The pad uses scripted Gamepad API events. Repeat with a physical controller and native screen reader for the hands-on accessibility pass.
 
+### Play First Light
+
+Open `/cliff.html?seed=42` with `pnpm dev`. Travel from the ridge to the outlook. Watch Lumi near the flowers. Observe with E and check the field journal with J, or cross the bridge first and return later. Pause and change **Scene detail** to adjust grass, water, clouds and shadows. Resume to continue the same walk. Reload to begin a fresh session. This local Classic route needs no AI service or campaign save.
+
+Run `LOCAL_CHROME=1 pnpm test:first-light` to record the walk and a second approach in the opposite order. In `.workspace/l19/`, `walk.webm` captures the browser uncut without sound. `walk.json` records build, seed, model digests, contacts, scene events and console errors. Compare the view before and after the detail change. Use `pnpm test:audio` for a separate canvas recording with the live mix.
+
 ### Walk with Lumi
 
-The cliff study uses a moving scale proxy for the companion. Walk toward the violet flowers, pause a few metres away and watch Lumi investigate and turn back. Leave early, reach the flowers first or reverse halfway across the bridge. There is no escort gate.
+The walk uses Lumi’s four animated clips. The blockout retains the scale proxy. Walk toward the violet flowers, pause a few metres away and watch Lumi investigate and turn back. Leave early, reach the flowers first or reverse halfway across the bridge. There is no escort gate.
 
 The fixed-step companion reads the explorer pose and the authored footprint. It takes direct safe segments or searches the bank and deck grid around obstacles. It cannot change player physics. The trace exposes heading, distance travelled, behaviour and requested clip for later rig integration.
 

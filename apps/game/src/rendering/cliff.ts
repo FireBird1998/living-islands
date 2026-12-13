@@ -67,12 +67,30 @@ export function createCliff(
   }
   const air = atmosphere(sun);
   const streams = effects ? channels(layout) : undefined;
-  const water = streams
-    ? paintWater(scene, air, streams, effects === "high")
-    : undefined;
-  const veil = effects ? paintVeil(scene, air, effects === "high") : undefined;
   const plan = meadowPlan(layout, streams ? onWater(streams.mill) : undefined);
-  const meadow = detail ? plantMeadow(scene, layout, plan, detail) : undefined;
+  // Only these GPU resources vary with detail. Keep the camera, rigs,
+  // scene anchors, simulation and active audio graph in place.
+  function populate(level?: Detail, fx?: Detail) {
+    const first = scene.children.length;
+    const water = streams
+      ? paintWater(scene, air, streams, fx === "high")
+      : undefined;
+    const veil = fx ? paintVeil(scene, air, fx === "high") : undefined;
+    const meadow = level ? plantMeadow(scene, layout, plan, level) : undefined;
+    const nodes = scene.children.slice(first);
+    return {
+      meadow,
+      dispose() {
+        for (const node of nodes) node.removeFromParent();
+        water?.();
+        veil?.();
+        meadow?.dispose();
+      },
+    };
+  }
+  let decoration = populate(detail, effects);
+  let quality = detail;
+  const meadow = !!detail;
   scene.add(sun, sun.target);
 
   const cube = new BoxGeometry(),
@@ -766,14 +784,20 @@ export function createCliff(
   return {
     scene,
     wake: air.wake.value,
+    setDetail(next: Detail) {
+      if (!quality || quality === next) return;
+      const replacement = populate(next, effects ? next : undefined);
+      decoration.dispose();
+      decoration = replacement;
+      sun.castShadow = next === "high";
+      quality = next;
+    },
     environment(seconds: number, reduced: boolean, x: number, z: number) {
-      meadow?.update(seconds, reduced, x, z);
+      decoration.meadow?.update(seconds, reduced, x, z);
       air.seconds.value = reduced ? 0 : seconds;
     },
     dispose() {
-      water?.();
-      veil?.();
-      meadow?.dispose();
+      decoration.dispose();
       scene.traverse((o) => {
         if (o instanceof InstancedMesh) o.dispose();
       });

@@ -6,6 +6,7 @@ import { chromium } from "playwright";
 import { createServer } from "vite";
 import { cliffLayout } from "../src/simulation/cliff-layout.ts";
 import { activateFirstLight } from "../src/world/first-light.ts";
+import { firstLight } from "./first-light.mjs";
 import { createDriver } from "./route-driver.mjs";
 import { monitor, prepare, verifySound } from "./sound.mjs";
 
@@ -19,15 +20,18 @@ const encounter = process.env.ENCOUNTER === "1";
 const audio = process.env.AUDIO_STUDY;
 const muted = audio === "muted";
 if (audio) assert.ok(muted || audio === "audible");
-const dir = audio
-  ? `../../.workspace/l16/${audio}`
-  : encounter
-    ? "../../.workspace/l15"
-    : companion
-      ? "../../.workspace/l09"
-      : mode
-        ? `../../.workspace/l05/${mode}`
-        : "../../.workspace/l04";
+const integrated = process.env.FIRST_LIGHT === "1";
+const dir = integrated
+  ? "../../.workspace/l19"
+  : audio
+    ? `../../.workspace/l16/${audio}`
+    : encounter
+      ? "../../.workspace/l15"
+      : companion
+        ? "../../.workspace/l09"
+        : mode
+          ? `../../.workspace/l05/${mode}`
+          : "../../.workspace/l04";
 await mkdir(dir, { recursive: true });
 const server = await createServer({ server: { host: "127.0.0.1", port: 0 } });
 let browser;
@@ -140,7 +144,19 @@ try {
     [10, "outlook"],
   ]);
   const reactions = [];
-  if (companion) {
+  let checks;
+  if (integrated) {
+    checks = await firstLight({
+      page,
+      read,
+      walk,
+      shot,
+      route,
+      url,
+      trace,
+      sampled,
+    });
+  } else if (companion) {
     await walk(5, -3);
     await shot("detour");
     await walk(-1, -5.5);
@@ -206,8 +222,9 @@ try {
       }
     }
   await page.waitForTimeout(650);
-  let checks;
-  if (audio) {
+  if (integrated) {
+    assert.equal(checks.manifest.length, 9);
+  } else if (audio) {
     checks = await verifySound({
       page,
       read,
@@ -325,6 +342,7 @@ try {
       {
         commit,
         initialDrawMs,
+        errors,
         explorer: JSON.parse(await readFile("assets/explorer.json", "utf8"))
           .sha256,
         clips: [...seen],
