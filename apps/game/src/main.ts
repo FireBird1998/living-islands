@@ -1,4 +1,5 @@
 import trainingGround from "./fixtures/training-ground.json";
+import { createStage } from "./rendering/stage";
 import { mountViewport } from "./rendering/viewport";
 import { decodeScenario } from "./simulation/scenario";
 
@@ -44,10 +45,13 @@ function start() {
   viewport?.dispose();
   status.hidden = true;
   restart.textContent = "Restart scene";
-  viewport = mountViewport(host, scenario, () =>
-    unavailable(
-      "The graphics connection was lost. Retry to reload the island.",
-    ),
+  viewport = mountViewport(
+    host,
+    () => createStage(scenario),
+    () =>
+      unavailable(
+        "The graphics connection was lost. Retry to reload the island.",
+      ),
   );
   if (!viewport)
     unavailable(
