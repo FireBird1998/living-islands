@@ -52,6 +52,12 @@ type Dialect = {
   radius: number;
 };
 
+function fieldsFor(type: string, dialect: Dialect) {
+  if (type === dialect.root)
+    return ["id", "seed", "contentRevision", "entities"];
+  return type === "Forest" ? ["id", "x", "z", "count"] : ["id", "x", "z"];
+}
+
 // Lang Core intentionally tolerates partial streams, repeated bindings and
 // skipped lines. A fixture activation requires a complete, static document.
 function declarations(program: string, dialect: Dialect) {
@@ -104,10 +110,13 @@ function declarations(program: string, dialect: Dialect) {
       throw new Error(`${name}: use a literal ID and two numeric coordinates`);
     }
     if (name !== "root" && !dialect.components.includes(expression.name))
-      throw new Error(`${name}: unsupported component ${expression.name}`);
-    if (expression.name === "Forest" && args[3]?.k !== "Num")
+      throw new Error(
+        `schema · ${name}: unsupported component ${expression.name}. Please use ${dialect.components.join(", ")}.`,
+      );
+    const fields = fieldsFor(expression.name, dialect);
+    if (fields.includes("count") && args[3]?.k !== "Num")
       throw new Error(`${name}: supply a literal tree count`);
-    if (args.length > (name === "root" || expression.name === "Forest" ? 4 : 3))
+    if (args.length > fields.length)
       throw new Error(`${name}: remove excess arguments`);
     statements.set(name, line);
   }
@@ -120,11 +129,7 @@ export function readScene(program: string, dialect: Dialect) {
   const statements = declarations(program, dialect);
   const catalogue: Parameters<typeof parse>[1] = new Map(
     [dialect.root, ...dialect.components].map((type) => {
-      const fields =
-        type === dialect.root
-          ? ["id", "seed", "contentRevision", "entities"]
-          : ["id", "x", "z"];
-      if (type === "Forest") fields.push("count");
+      const fields = fieldsFor(type, dialect);
       return [
         type,
         { params: fields.map((name) => ({ name, required: true })) },

@@ -43,7 +43,9 @@ test("First Light resolves named roles independently of declaration and list ord
   assert.equal(forest.id, "woodland");
   const reordered = activateFirstLight(
     null,
-    source.replace("ridge, flowers", "flowers, ridge"),
+    source
+      .replace("ridge, flowers", "flowers, ridge")
+      .replace(/^(crossing = .+)\n(mill = .+)$/m, "$2\n$1"),
     0,
   );
   assert.ok(reordered.accepted, reordered.diagnostic);
@@ -115,7 +117,11 @@ test("invalid First Light edits never replace the accepted world", () => {
       source.replace("vista, ", "").replace(/^vista = .+$/m, ""),
       /Lookout/,
     ],
-    ["unsupported", source.replace("Waterfall(", "Portal("), /Portal/],
+    [
+      "unsupported",
+      source.replace("Waterfall(", "Portal("),
+      /schema.*cascade.*Portal.*use .*Waterfall/,
+    ],
     ["wrong terrain", source.replace("first-light", "other"), /first-light/],
     ["expression", source.replace(", 32)", ", 12+20)"), /woods/],
     ["far", source.replace("-38", "-300"), /metres/],
