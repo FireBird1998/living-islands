@@ -169,6 +169,16 @@ try {
       assert.ok(states.has(s), s);
     assert.ok(sampled.some((p) => p.companion.z < -21));
     assert.ok(sampled.every((p) => !p.returns));
+    const clearance = Math.min(
+      ...sampled
+        .filter((p) => Math.abs(p.z + 17) < 4)
+        .map((p) => Math.hypot(p.x - p.companion.x, p.z - p.companion.z)),
+    );
+    assert.ok(
+      Number.isFinite(clearance) && clearance > 0.65,
+      `bridge separation ${clearance}`,
+    );
+    console.log("Minimum sampled bridge separation", clearance);
     await shot("together");
     console.log("Unobstructed crossing and rejoin", states);
   } else

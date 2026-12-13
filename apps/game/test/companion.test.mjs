@@ -101,7 +101,14 @@ test("a bridge reversal leaves explorer poses identical and Lumi can return and 
             false,
           );
           trace.push(p);
-          h?.move(p);
+          const friend = h?.move(p);
+          if (friend && Math.abs(p.z + 17) < 4) {
+            const gap = distance(friend, p);
+            assert.ok(
+              gap > 0.65,
+              `bridge separation ${gap} at tick ${trace.length}`,
+            );
+          }
         }
         assert.ok(distance(p, { x, z }) < 0.11);
         assert.equal(p.returns, 0);
@@ -128,3 +135,32 @@ test("Lumi never passes a blocked bridge or cuts through the cottage", () => {
     else assert.ok(distance(p, goal) < 1.5, JSON.stringify(p));
   }
 });
+
+for (const speed of [3.6, 6.4])
+  test(`a player overtaking on the way to the flowers at ${speed} m/s cancels the invitation`, () => {
+    const layout = cliffLayout(scene);
+    const h = harness(layout);
+    const player = createController(scene, layout.solids);
+    try {
+      let arrived = false;
+      for (let i = 0; i < 340; i++) {
+        const { x, z } = player.pose();
+        const p = player.step(
+          Math.abs(x + 3) > 0.08 ? Math.sign(-3 - x) : 0,
+          Math.abs(z + 9) > 0.08 ? Math.sign(z + 9) : 0,
+          0,
+          false,
+          speed,
+        );
+        const fox = h.move(p);
+        if (!arrived && distance(p, { x: -3, z: -9 }) < 1.5) {
+          arrived = true;
+          assert.ok(distance(fox, { x: -3, z: -9 }) > 1.5);
+        }
+      }
+      assert.ok(arrived && h.states.has("curiosity"));
+      assert.ok(!h.states.has("look-back"), "stale invitation");
+    } finally {
+      player.dispose();
+    }
+  });

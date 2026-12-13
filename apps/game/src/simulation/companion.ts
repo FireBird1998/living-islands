@@ -19,6 +19,8 @@ export interface CompanionPose extends Point {
 export function createCompanion(layout: CliffLayout) {
   const safe = footing(layout),
     plan = routePlanner(layout);
+  const [bx, , bz] = layout.source.landmarks.Bridge.position;
+  let lane = 0;
   const [sx, sz] = layout.trail[1];
   const patch = layout.source.landmarks.Observation.position;
   const plant = { x: patch[0], z: patch[2] };
@@ -74,6 +76,8 @@ export function createCompanion(layout: CliffLayout) {
       }
       if (
         reverse ||
+        ((state === "curiosity" || state === "look-back") &&
+          flowerDistance <= 1.6) ||
         gap > 5.8 ||
         (state === "curiosity" && flowerDistance > 5.5)
       ) {
@@ -95,10 +99,16 @@ export function createCompanion(layout: CliffLayout) {
       }
       const curious = state === "curiosity";
       const still = state === "wait" || state === "look-back";
+      // Choose one side on approach and hold it through a reversal. Switching
+      // at the centre line would take the companion through the explorer.
+      const crossing = Math.abs(player.z - bz) <= 5.5;
+      if (crossing && !lane) lane = player.x > bx ? -1 : 1;
+      if (!crossing && Math.abs(point.z - bz) > 5.5) lane = 0;
+      const goal = crossing ? { x: bx + 0.91 * lane, z: player.z } : player;
       const next =
         still || (curious && examined)
           ? undefined
-          : plan(point, curious ? visit : player);
+          : plan(point, curious ? visit : goal);
       const target = next ?? (curious ? plant : player);
       const turn = Math.atan2(target.x - point.x, target.z - point.z) - heading;
       heading += Math.max(
