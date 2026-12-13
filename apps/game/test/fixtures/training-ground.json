@@ -1,0 +1,17 @@
+{
+  "id": "training-ground",
+  "seed": 42,
+  "contentRevision": 1,
+  "entities": [
+    {
+      "id": "start",
+      "kind": "spawn",
+      "position": [0, 0, 0]
+    },
+    {
+      "id": "stone",
+      "kind": "landmark",
+      "position": [1, 0, -2]
+    }
+  ]
+}
