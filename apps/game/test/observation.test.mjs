@@ -185,3 +185,32 @@ test("the real motion controller can discover the specimen at the path on both f
     }
   }
 });
+test("the validated target cannot change or enter a second command during commit", () => {
+  const site = observationSite(scene, cliffLayout(scene), () => ({
+    x: -1.6,
+    y: 0,
+    z: -8,
+  }));
+  let driver,
+    armed = false;
+  const wrapped = Object.freeze({
+    ...site,
+    get target() {
+      if (armed) {
+        armed = false;
+        driver.apply({ ...intent, requestId: "nested", action: "inspect" });
+      }
+      return site.target;
+    },
+  });
+  driver = new FixedSession("walk", scene, wrapped);
+  armed = true;
+  assert.equal(driver.apply(intent).accepted, true);
+  assert.equal(driver.events.length, 1);
+  assert.equal(driver.session.revision, 1);
+  const copy = { ...site };
+  const next = new FixedSession("walk", scene, copy);
+  copy.target = "mill-house";
+  assert.equal(next.apply({ ...intent, target: "mill-house" }).accepted, false);
+  assert.equal(next.apply(intent).accepted, true);
+});

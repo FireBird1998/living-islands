@@ -40,15 +40,15 @@ export class FixedSession {
   #pending = new Map<number, InputSample[]>();
   #held = new Map<string, number>();
   #events = new Map<string, Inspection | Discovery>();
-  #site?: ObservationSite;
+  #site?: Pick<ObservationSite, "target" | "status">;
 
   constructor(id: string, source: unknown, site?: ObservationSite) {
-    this.#site = site;
     this.#session = Object.freeze(createSession(id, source));
     const { scenario } = this.#session;
     if (site) {
+      const { target, status } = site;
       const anchor = scenario.entities.find(
-        (e) => e.kind === "landmark" && e.id === site.target,
+        (e) => e.kind === "landmark" && e.id === target,
       );
       if (
         scenario.id !== site.sceneId ||
@@ -60,6 +60,7 @@ export class FixedSession {
         anchor.position[2] !== site.butterfly[2]
       )
         throw new Error("Observation site does not match fixture");
+      this.#site = Object.freeze({ target, status });
     }
   }
   get session() {

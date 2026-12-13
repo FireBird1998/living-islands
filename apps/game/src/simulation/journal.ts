@@ -1,12 +1,6 @@
+import { english } from "../locales/en.ts";
 import { type Discovery, species } from "./observation.ts";
 
-const english = Object.freeze({
-  title: "Meadow butterfly",
-  description:
-    "It rests on the violet flowers until the wind drops. Look for a flash of gold when it opens its wings.",
-  illustration:
-    "A butterfly with golden wings and dark teal tips perches on a violet flower.",
-});
 const languages = new Map([["en", english]]);
 
 // Only known facts become display data. The player's command contributes no
