@@ -256,12 +256,27 @@ export function startCourse(
       draw(alpha, current, Math.min(0.1, (now - lastFrame) / 1000));
     lastFrame = now;
     panel?.journal?.update(session);
+    if (import.meta.env.DEV && panel?.inspect)
+      panel.inspect(now, {
+        ...current,
+        sessionId: session.session.id,
+        tick: session.tick,
+        revision: session.session.revision,
+        sighting: session.sighting,
+        discoveries: session.discovery ? 1 : 0,
+        companion: fox,
+        paused: controls.paused,
+        droppedTicks,
+        ...view.measure(),
+      });
     if (capture)
       canvas.dataset.pose = JSON.stringify({
         ...current,
         yaw: motion.yaw,
         ...(cliff
           ? {
+              sessionId: session.session.id,
+              ...view.measure(),
               sighting: session.sighting,
               discoveries: session.discovery ? 1 : 0,
               revision: session.session.revision,

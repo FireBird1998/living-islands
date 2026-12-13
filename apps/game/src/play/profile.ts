@@ -28,6 +28,10 @@ export function newProfile() {
 export type Profile = ReturnType<typeof newProfile>;
 export interface ControlPanel {
   profile: Profile;
+  inspect?: (
+    now: number,
+    frame: import("../workbench/inspector").Readout,
+  ) => void;
   journal?: {
     connect(open: () => void, observe: () => void): void;
     show(resume: () => void): void;

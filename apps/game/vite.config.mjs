@@ -10,7 +10,7 @@ export default defineConfig({
       name: "workbench-identity",
       apply: "serve",
       transformIndexHtml(html, ctx) {
-        if (ctx.path !== "/workbench.html") return html;
+        if (!["/workbench.html", "/cliff.html"].includes(ctx.path)) return html;
         const root = ctx.server.config.root;
         const hash = createHash("sha256");
         const files = readdirSync(resolve(root, "src"), {
@@ -24,7 +24,10 @@ export default defineConfig({
           hash.update(readFileSync(file));
         return html.replace(
           "BUILD_FINGERPRINT",
-          hash.update(html).digest("hex").slice(0, 12),
+          hash
+            .update(readFileSync(resolve(root, "workbench.html")))
+            .digest("hex")
+            .slice(0, 12),
         );
       },
     },

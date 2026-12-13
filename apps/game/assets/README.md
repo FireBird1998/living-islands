@@ -77,3 +77,18 @@ The [mill house](grove/MillHouse.glb), [waterwheel](grove/Waterwheel.glb), [foot
 **Development spoiler** · [Driftwhale revision 1](driftwhale.glb) and its embedded Bank animation by Living Islands contributors, created with Codex-assisted Blender modeling and animation. Both are licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). Credit the contributors, link the license and indicate changes when adapting the asset. The [generator](export_driftwhale.py) and [rig tools](character.py) remain [MIT licensed](../../../LICENSE).
 
 Use `blender --background --factory-startup --python-exit-code 1 --python apps/game/assets/export_driftwhale.py` in a separate process. Inspect the editable source and export under `.workspace/models/`. Re-exported candidates need fresh clearance. The [catalogue](driftwhale.json) records the approved digests. The origin lies at the centre of buoyancy. The 13-joint skin faces +Z, has no collision and performs the ten-second bank in place. The simulation supplies the path. Run `pnpm test` to check all weights and indices, clip continuity and mesh identity. Use the [outlook test](../../../CONTRIBUTING.md#test-the-outlook) to inspect it at play distance.
+
+### First Light sound sources
+
+The [Web Audio synthesizer](../src/audio/synth.ts) creates each sound locally from arithmetic and oscillators. There are no recordings, sample libraries, voice models or external arrangements. These are development effects. The watermill has no mechanical track.
+
+| Sound | Source and trigger |
+| --- | --- |
+| Wind | Filtered seeded noise shaped by walking speed and a slow oscillation |
+| Water | Two bands of noise positioned at the waterfall with distance attenuation |
+| Grass | A brief high rustle with a soft falling tone at boot contact |
+| Wood | A lower tap with two resonances when the planted boot is on the deck |
+| Lumi | Two short rising tones at the first curious approach |
+| Distant call | Four descending partials at the outlook cue |
+
+Original sound design by Living Islands contributors with Codex-assisted Web Audio synthesis. The six sounds in revision 1 are licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). Credit the contributors, link the license and indicate changes if adapting them. The synthesizer source remains [MIT licensed](../../../LICENSE). Private review recordings are excluded.
