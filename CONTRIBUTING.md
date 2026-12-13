@@ -61,3 +61,17 @@ The browser test serves the production build on loopback. It uses Chromium with 
 Run `pnpm test` for the headless replay. Look for the seed 42 trace. At 30, 60 and 120 display updates per second the same one-second input recording should produce 60 simulation ticks, inspections at ticks 1, 3 and 59, and final revision 3.
 
 Live input targets the next simulation tick. Recorded samples use their original tick. Call `pause()` on suspension and `resume()` on return. Pause clears both held and queued input. The first frame after returning sets the clock without simulating the hidden interval. During a visible stall the driver runs up to five ticks and reports discarded wall time in tick units. Reset replaces the session and invalidates its old callbacks.
+
+## Author a training ground
+
+The [sample program](apps/game/src/fixtures/training-ground.openui) uses published `@openuidev/lang-core` 1.3.0 with Zod 4.6.7 in the lockfile. The game loads this small static subset in the fixture tests without React, a model or network access.
+
+```text
+root = Fixture("training-ground", 42, 1, [arrival, marker])
+arrival = Spawn("start", 0, 0)
+marker = Landmark("stone", 1, -2)
+```
+
+Use one call per line, double-quoted IDs, commas, and numbers in JavaScript’s standard string form. Name each declaration once, starting with a lowercase letter. The root takes an ID, seed, content revision and ordered references. Each entity takes an ID and X and Z coordinates in metres. Use one spawn and keep every point within 4.5 metres of the centre. The fixture supports up to 16 entities and 4,096 characters.
+
+Run `pnpm test` to compare the decoded program with the JSON fixture and see the rejection diagnostics. The [broken program](apps/game/test/fixtures/missing-reference.openui) references an undefined name. Invalid or incomplete programs leave the accepted program, scenario and edit revision intact. Use revision zero for the first activation. Each successful edit advances the edit revision independently of the authored content revision.
