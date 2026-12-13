@@ -1,0 +1,21 @@
+{
+  "name": "living-islands",
+  "private": true,
+  "packageManager": "pnpm@10.3.0",
+  "engines": {
+    "node": "24.22.3",
+    "pnpm": "10.3.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @living-islands/game dev",
+    "typecheck": "pnpm --filter @living-islands/game typecheck",
+    "lint": "biome check apps package.json biome.json",
+    "test": "pnpm --filter @living-islands/game test",
+    "check": "pnpm lint && pnpm typecheck && pnpm test",
+    "build": "pnpm --filter @living-islands/game build",
+    "preview": "pnpm --filter @living-islands/game preview"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11"
+  }
+}
