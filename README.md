@@ -12,7 +12,7 @@ Those questions guide the first island's design.
 
 An early local prototype used [Three.js](https://threejs.org/) to render the island and [OpenUI](https://github.com/thesysdev/openui) to describe the quest locations and display progress. The player could explore with a fox companion, collect three sun crystals and awaken the tree.
 
-The [contributor build](CONTRIBUTING.md#run-the-contributor-build) displays a small Foundations page to verify the browser toolchain. The original playable prototype and game assets remain separate. The 3D viewport is planned in [F03](https://github.com/FireBird1998/living-islands/issues/5).
+The [contributor build](CONTRIBUTING.md#run-the-contributor-build) opens a small 3D training ground in Classic mode. You can [test the WebGL 2 viewport](CONTRIBUTING.md#check-the-classic-viewport), restart the scene and recover from a graphics interruption. The original playable prototype and game assets remain separate.
 
 ## Get involved
 

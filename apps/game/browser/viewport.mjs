@@ -5,6 +5,21 @@ import { preview } from "vite";
 
 // Observe the browser's actual contexts, draws and event registrations.
 function observeViewport() {
+  const frames = new Set();
+  const request = window.requestAnimationFrame.bind(window);
+  const cancel = window.cancelAnimationFrame.bind(window);
+  window.requestAnimationFrame = (callback) => {
+    const id = request((time) => {
+      frames.delete(id);
+      callback(time);
+    });
+    frames.add(id);
+    return id;
+  };
+  window.cancelAnimationFrame = (id) => {
+    frames.delete(id);
+    cancel(id);
+  };
   const contexts = new Map();
   const listeners = [];
   const events = EventTarget.prototype;
@@ -48,6 +63,7 @@ function observeViewport() {
     const gl = active[0];
     return {
       contexts: active.length,
+      frames: frames.size,
       listeners: listeners.length,
       canvases: document.querySelectorAll("canvas").length,
       drawn: (contexts.get(gl) ?? 0) > 0,
@@ -90,7 +106,10 @@ try {
     );
     const counts = await page.evaluate(() => window.measure());
     console.log("Unavailable", counts);
-    assert.equal(counts.contexts + counts.listeners + counts.canvases, 0);
+    assert.equal(
+      counts.frames + counts.contexts + counts.listeners + counts.canvases,
+      0,
+    );
   }
   await checkFailure(/WebGL 2/);
   await page.screenshot({ path: `${evidence}/unsupported.png` });
@@ -108,10 +127,11 @@ try {
         return m.drawn && m.width === width && m.height === height;
       },
       size,
-      { timeout: 6000 },
+      { timeout: 6000, polling: 50 },
     );
     const result = await page.evaluate(() => window.measure());
     assert.equal(result.contexts, 1);
+    assert.equal(result.frames, 1);
     assert.equal(result.canvases, 1);
     return result;
   }

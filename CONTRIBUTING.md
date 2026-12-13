@@ -54,4 +54,4 @@ pnpm build
 pnpm test:browser
 ```
 
-The browser test serves the production build on loopback. It uses Chromium with software rendering, simulates unavailable WebGL 2, retries from the keyboard, alternates landscape and portrait across ten restarts, forces context loss and recovers. It checks draw calls, canvas replacement, live contexts and resize and context listener counts. Screenshots, logs when redirected and real browser video belong in the ignored `.workspace/f03/` folder. These runs do not measure hardware performance.
+The browser test serves the production build on loopback. It uses Chromium with software rendering, simulates unavailable WebGL 2, retries from the keyboard, alternates landscape and portrait across ten restarts, forces context loss and recovers. It checks draw calls, canvas replacement, live contexts, pending animation callbacks and listener counts. Screenshots, logs when redirected and real browser video belong in the ignored `.workspace/f03/` folder. These runs do not measure hardware performance.
