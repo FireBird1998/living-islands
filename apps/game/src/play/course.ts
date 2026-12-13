@@ -149,6 +149,7 @@ export function startCourse(
     const pos = walker.root.position;
     const x = MathUtils.lerp(previous.x, p.x, alpha),
       z = MathUtils.lerp(previous.z, p.z, alpha);
+    view.environment?.((session.tick + alpha) / tickRate, reduced, x, z);
     const distance = Math.hypot(x - pos.x, z - pos.z);
     pos.set(x, MathUtils.lerp(previous.y, p.y, alpha), z);
     const angle = p.heading - walker.root.rotation.y;

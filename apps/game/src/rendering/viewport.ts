@@ -3,7 +3,16 @@ import { Group, PerspectiveCamera, WebGLRenderer } from "three";
 
 export function mountViewport(
   host: HTMLElement,
-  createStage: () => { scene: Scene; dispose: () => void },
+  createStage: () => {
+    scene: Scene;
+    dispose: () => void;
+    environment?: (
+      seconds: number,
+      reduced: boolean,
+      x: number,
+      z: number,
+    ) => void;
+  },
   onLoss: () => void,
 ) {
   const canvas = document.createElement("canvas");
@@ -71,6 +80,7 @@ export function mountViewport(
     camera,
     canvas,
     scene: stage.scene,
+    environment: stage.environment,
     drawInitialFrame() {
       renderer.render(stage.scene, camera);
     },
