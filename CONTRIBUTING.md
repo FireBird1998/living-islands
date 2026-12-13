@@ -55,3 +55,9 @@ pnpm test:browser
 ```
 
 The browser test serves the production build on loopback. It uses Chromium with software rendering, simulates unavailable WebGL 2, retries from the keyboard, alternates landscape and portrait across ten restarts, forces context loss and recovers. It checks draw calls, canvas replacement, live contexts, pending animation callbacks and listener counts. Screenshots, logs when redirected and real browser video belong in the ignored `.workspace/f03/` folder. These runs do not measure hardware performance.
+
+## Replay the training ground
+
+Run `pnpm test` for the headless replay. Look for the seed 42 trace. At 30, 60 and 120 display updates per second the same one-second input recording should produce 60 simulation ticks, inspections at ticks 1, 3 and 59, and final revision 3.
+
+Live input targets the next simulation tick. Recorded samples use their original tick. Call `pause()` on suspension and `resume()` on return. Pause clears both held and queued input. The first frame after returning sets the clock without simulating the hidden interval. During a visible stall the driver runs up to five ticks and reports discarded wall time in tick units. Reset replaces the session and invalidates its old callbacks.
