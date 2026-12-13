@@ -1,8 +1,10 @@
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import model from "../../assets/explorer.glb?url";
 import base from "../fixtures/first-light.openui?raw";
 import dense from "../fixtures/first-light-dense.openui?raw";
 import { physicsReady, startCourse } from "../play/course";
 import { createCliff } from "../rendering/cliff";
-import { loadExplorer } from "../rendering/explorer";
+import { createExplorer } from "../rendering/explorer";
 import { mountViewport } from "../rendering/viewport";
 import { cliffLayout } from "../simulation/cliff-layout";
 import { activateFirstLight } from "../world/first-light";
@@ -31,7 +33,7 @@ async function start() {
   const layout = cliffLayout(scene, query.has("blocked"));
   await physicsReady;
   if (retired) return;
-  const explorer = await loadExplorer();
+  const explorer = createExplorer(await new GLTFLoader().loadAsync(model));
   if (retired) {
     explorer.dispose();
     return;

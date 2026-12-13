@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { mkdir } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { cpus, platform, release } from "node:os";
 import { chromium } from "playwright";
 import { createServer } from "vite";
 
@@ -46,6 +48,27 @@ try {
     await page.waitForTimeout(name === "Walk" || name === "Run" ? 2000 : 1150);
   }
   assert.deepEqual(errors, []);
+  await writeFile(
+    dir + "/study.json",
+    JSON.stringify(
+      {
+        commit:
+          process.env.LI_GAME_REVISION ??
+          execFileSync("git", ["rev-parse", "HEAD"], {
+            encoding: "utf8",
+          }).trim(),
+        model: JSON.parse(await readFile("assets/explorer.json", "utf8"))
+          .sha256,
+        browser: browser.version(),
+        machine: cpus()[0].model,
+        os: platform() + " " + release(),
+        viewport,
+        seed: null,
+      },
+      null,
+      2,
+    ),
+  );
   const video = page.video();
   await page.close();
   await video.saveAs(`${dir}/study.webm`);

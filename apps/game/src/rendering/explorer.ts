@@ -1,15 +1,14 @@
 import { AnimationMixer, Group, MathUtils, SkinnedMesh } from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import model from "../../assets/explorer.glb?url";
-
-export async function loadExplorer() {
-  const { scene, animations } = await new GLTFLoader().loadAsync(model);
+import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
+import { footContact } from "./foot-contact.ts";
+export function createExplorer({ scene, animations }: GLTF) {
   const skin = scene.getObjectByName("ExplorerSkin");
   if (!(skin instanceof SkinnedMesh)) throw new Error("Missing explorer rig");
   skin.castShadow = true;
   const root = new Group();
   scene.rotation.y = Math.PI;
   root.add(scene);
+  const feet = [footContact(root, "L"), footContact(root, "R")];
   const mixer = new AnimationMixer(scene);
   const clips = animations.map((clip) => ({
     clip,
@@ -110,7 +109,9 @@ export async function loadExplorer() {
     active = next;
     land = Math.max(land - dt, 0);
     turn = Math.max(turn - dt, 0);
+    for (const foot of feet) foot.restore();
     mixer.update(0);
+    for (const foot of feet) foot.apply(grounded, reset);
   }
   return {
     root,

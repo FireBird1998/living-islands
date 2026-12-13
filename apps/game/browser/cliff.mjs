@@ -160,6 +160,8 @@ try {
       {
         commit,
         initialDrawMs,
+        explorer: JSON.parse(await readFile("assets/explorer.json", "utf8"))
+          .sha256,
         clips: [...seen],
         modeInput: mode ?? "walk",
         checks,

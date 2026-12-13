@@ -17,7 +17,7 @@
     "test:browser": "pnpm --filter @living-islands/game test:browser",
     "validate:assets": "node apps/game/assets/verify.mjs",
     "test:route": "pnpm --filter @living-islands/game exec node browser/route.mjs",
-    "validate:explorer": "node apps/game/assets/validate-character.mjs",
+    "validate:explorer": "node apps/game/assets/verify-explorer.mjs",
     "test:explorer": "pnpm --filter @living-islands/game exec node browser/character.mjs",
     "test:controls": "ROUTE_INPUT=keyboard pnpm test:cliff && ROUTE_INPUT=pad pnpm test:cliff",
     "test:cliff": "pnpm --filter @living-islands/game exec node browser/cliff.mjs",
