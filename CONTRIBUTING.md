@@ -102,3 +102,11 @@ Look in `.workspace/f09/latest.log` for the current transcript. Failures also cr
 The separate [Blender handoff and scale checks](apps/game/assets/README.md) run on an asset workstation. Generate the files before running `pnpm validate:assets` and `pnpm test:scale`. They are independent of the regular browser setup.
 
 The [proposed pull request workflow](.github/proposals/classic.yml) is inactive pending authorization for hosted runs. It uses the same Classic command with read-only repository access and no project secrets.
+
+## Inspect the restored First Light route
+
+The [restored scene](apps/game/src/fixtures/first-light.openui) and [denser variant](apps/game/src/fixtures/first-light-dense.openui) describe the same route with seed 42 and content revision 1. Run `node --test apps/game/test/first-light.test.mjs` after installation. The normalized comparison lists landmark IDs and positions, any differences and both tree counts.
+
+The `FirstLight` root takes the scene ID `"first-light"`, seed, content revision and a list of named references. Include one each of `Spawn`, `Observation`, `Bridge`, `Cottage`, `Waterfall`, `Lookout` and `Forest`. Supply a unique ID and X and Z in metres within 64 m of the origin. These are provisional ground anchors for the walk test. Forest also takes an integer from 1 to 96. Try changing 32 to 64. The six landmarks keep their IDs and positions.
+
+Use `activateFirstLight(null, source, 0)` for a new fixture. For edits pass the current active object and its edit revision. Use the returned read-only scenario to inspect `landmarks` by role and `forest.count` for density. A rejected edit returns a diagnostic and the original active object. The authored content revision stays separate from this edit counter. This development scenario has no adventure progress or save access.
