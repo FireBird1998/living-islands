@@ -36,6 +36,8 @@ const pause = document.querySelector("button") as HTMLButtonElement;
 let retired = false;
 let dispose: (() => void) | undefined;
 function fail(text: string) {
+  tools?.dispose();
+  tools = undefined;
   dispose?.();
   message.textContent = text;
   pause.hidden = true;

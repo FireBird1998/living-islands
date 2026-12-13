@@ -53,3 +53,20 @@ test("journal verification has a timeout even with frozen simulation ticks", () 
   assert.equal(agent.report().failure.step, "Read journal");
   assert.equal(agent.report().failure.tick, 2);
 });
+
+test("a visible entry does not pass until Escape actually closes it", () => {
+  const agent = explore(layout, () => {});
+  agent.update(0, { ...pose, z: -5, sighting: "visible" }, null);
+  agent.update(16, { ...pose, discoveries: 1, tick: 2 }, null);
+  const frozen = { ...pose, tick: 2, paused: true, discoveries: 1 };
+  agent.update(730, frozen, "Meadow butterfly");
+  agent.update(900, frozen, "Meadow butterfly");
+  assert.equal(agent.report().step, "Read journal");
+  assert.equal(
+    agent.report().inputs.filter((i) => i.down && i.code === "Escape").length,
+    1,
+  );
+  agent.update(60000, frozen, "Meadow butterfly");
+  assert.equal(agent.report().failure.reason, "Journal did not close");
+  assert.equal(agent.report().failure.tick, 2);
+});

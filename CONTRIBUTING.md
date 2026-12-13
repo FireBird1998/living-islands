@@ -206,7 +206,7 @@ Use `LOCAL_CHROME=1 pnpm test:audio` and `LOCAL_CHROME=1 pnpm test:muted` after 
 
 ### Run the automated explorer
 
-Open the [live inspector](#inspect-the-live-scene) and select **Run from spawn**. A fresh walk starts from the accepted program and seed. The explorer follows the public trail through the same keyboard handler as the player. It steers toward each stop, waits for a visible observation, uses E, opens the journal with J and checks the rendered entry. It crosses to the outlook, waits for the pass and turns to verify control. Avoid manual inputs during the run. **Abort** releases held keys. Starting again creates a fresh session.
+Open the [live inspector](#inspect-the-live-scene) and select **Run from spawn**. A fresh walk starts from the accepted program and seed. The explorer follows the public trail through the same keyboard handler as the player. It steers toward each stop, waits for a visible observation, uses E, opens the journal with J and checks the rendered entry. It crosses to the outlook, turns during the pass and verifies control again afterwards. Avoid manual inputs during the run. **Abort** releases held keys. Starting again creates a fresh session.
 
 **Save trace** keeps a local JSON record of the build, seed, session, attempted input edges at their dispatch ticks, completed steps and first failure. The clock pauses while the book is open, so its timeout uses elapsed time. A second without forward progress while walking ends that step early. **Save frame** captures the scene on the failure frame. Keep the matching source link with traces from edited scenarios.
 

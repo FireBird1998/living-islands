@@ -63,8 +63,11 @@ export function explore(
     lastTick = 0,
     reading = 0,
     turn = 0;
+  let closing = false;
   let best = Infinity;
   const cues = new Set<string>();
+  let bankYaw: number | undefined,
+    bankResponse = 0;
   let failure:
     | {
         step: string;
@@ -126,15 +129,24 @@ export function explore(
     if (i === 2) {
       // The journal pauses simulation ticks. Bound its own wait in real time.
       if (now - reading > limits[i] * 1000)
-        return fail(p, "Journal did not show one observation");
+        return fail(
+          p,
+          closing
+            ? "Journal did not close"
+            : "Journal did not show one observation",
+        );
+      if (closing) {
+        if (!p.paused && entry === null) advance(p);
+        return;
+      }
       if (
         p.paused &&
         entry === english.title &&
         p.discoveries === 1 &&
         now - reading > 640
       ) {
+        closing = true;
         press("Escape");
-        advance(p);
       }
       return;
     }
@@ -153,6 +165,13 @@ export function explore(
     }
     if (i === 12) {
       if (p.cue) cues.add(p.cue);
+      if (p.cue === "bank") {
+        bankYaw ??= p.yaw;
+        bankResponse = bankYaw - p.yaw;
+        if (bankResponse < 0.24) hold("ArrowRight");
+        else hold();
+      } else if (bankYaw !== undefined && bankResponse < 0.24)
+        return fail(p, "Turn ignored during bank");
       if (p.cue === "gone") {
         if (!cues.has("rise") || !cues.has("bank"))
           return fail(p, "Incomplete encounter");
@@ -211,6 +230,7 @@ export function explore(
         tick: lastTick,
         timeout: limits[i],
         inputs,
+        bankResponse,
         cues: [...cues],
         passed,
         failure,

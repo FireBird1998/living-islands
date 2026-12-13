@@ -110,6 +110,7 @@ try {
     if (expected === "passed") {
       assert.equal(report.discoveries, 1);
       assert.equal(report.passed.length, 14);
+      assert.ok(report.bankResponse >= 0.24);
       for (const cue of ["rise", "bank", "gone"])
         assert.ok(report.cues.includes(cue));
       assert.equal(pose.passage.cue, "gone");
@@ -145,6 +146,16 @@ try {
   );
   await page.goto(`${url}&blocked`);
   await attempt("blocked", "failed");
+  // Loss stops the animation loop, so cleanup cannot wait for a frame.
+  await page.locator("#run-route").click();
+  await page.locator('#journey[data-result="running"]').waitFor();
+  await page
+    .locator("canvas")
+    .evaluate((c) =>
+      c.getContext("webgl2").getExtension("WEBGL_lose_context").loseContext(),
+    );
+  await page.getByText("Graphics lost. Reload to restart.").waitFor();
+  assert.equal(await page.locator("#journey,canvas").count(), 0);
   assert.deepEqual(errors, []);
   const video = page.video();
   await page.close();
