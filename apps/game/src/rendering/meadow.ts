@@ -12,6 +12,7 @@ import {
   Vector2,
 } from "three";
 import type { CliffLayout } from "../simulation/cliff-layout";
+import { wind } from "./atmosphere";
 import type { Detail, meadowPlan } from "./meadow-plan";
 
 // Local Y is the flex weight. Root vertices remain at the soil surface.
@@ -95,20 +96,21 @@ export function plantMeadow(
   grass.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, {
       groveTime: clock,
+      breeze: { value: wind },
       windStrength: strength,
       walkerXZ: walker,
     });
     shader.vertexShader =
-      "uniform float groveTime, windStrength; uniform vec2 walkerXZ;\n" +
+      "uniform float groveTime, windStrength; uniform vec2 walkerXZ, breeze;\n" +
       shader.vertexShader.replace(
         "#include <project_vertex>",
         `vec2 ground = instanceMatrix[3].xz;
- float phase = dot(ground,vec2(0.9,-0.44)) - 2.3*groveTime;
+ float phase = dot(ground,breeze) - 2.3*groveTime;
  float gust = 0.16 + windStrength*(0.13*sin(phase)+0.055*sin(phase*2.1+ground.y));
  vec2 away = ground - walkerXZ;
  vec2 part = away * (1.0-smoothstep(0.15,0.7,length(away)));
  vec4 mvPosition = instanceMatrix * vec4(transformed,1.);
- mvPosition.xz += position.y*position.y*(vec2(0.9,-0.44)*gust*mvPosition.y + part*0.47);
+ mvPosition.xz += position.y*position.y*(breeze*gust*mvPosition.y + part*0.47);
  mvPosition = modelViewMatrix*mvPosition;
  gl_Position = projectionMatrix*mvPosition;`,
       );

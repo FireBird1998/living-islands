@@ -3,7 +3,10 @@ import type { CliffLayout } from "../simulation/cliff-layout.ts";
 export type Detail = "low" | "high";
 
 // Keep the brush edge shared between the path colour and the grass exclusions.
-export function meadowPlan(layout: CliffLayout) {
+export function meadowPlan(
+  layout: CliffLayout,
+  wet?: (x: number, z: number) => boolean,
+) {
   const segments = layout.trail.slice(1).map(([x, z], i) => {
     const [a, b] = layout.trail[i];
     const dx = x - a,
@@ -46,6 +49,7 @@ export function meadowPlan(layout: CliffLayout) {
         const d = distance(x, z);
         if (
           d < 1.14 ||
+          wet?.(x, z) ||
           (x > wx - 1.1 && Math.abs(z - wz) < 1.6) ||
           excluded.some(
             (s) =>
