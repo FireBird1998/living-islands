@@ -1,32 +1,21 @@
 import type { FixedSession } from "../simulation/fixed-session";
 import { readPad } from "./gamepad";
 
-const keys: Record<string, string> = {
-  KeyW: "forward",
-  KeyS: "back",
-  KeyA: "left",
-  KeyD: "right",
-  Space: "jump",
-  ArrowLeft: "lookLeft",
-  ArrowRight: "lookRight",
-};
-function axis(value: number = 0) {
-  return Number.isFinite(value) && Math.abs(value) > 0.18
-    ? Math.max(-1, Math.min(1, value))
-    : 0;
-}
+import { axis, type ControlPanel, newProfile } from "./profile";
 export function bindControls(
   session: FixedSession,
   canvas: HTMLCanvasElement,
   button: HTMLButtonElement,
   clear: () => void,
+  panel?: ControlPanel,
 ) {
+  const profile = panel?.profile ?? newProfile();
   const events = new AbortController();
   const { signal } = events;
   let paused = false,
     neutralRequired = false,
-    menuHeld = false;
-  let pad = { x: 0, y: 0, look: 0, jump: false };
+    previousButtons: number[] = [];
+  let pad = { x: 0, y: 0, look: 0, jump: false, run: false };
   const inactive = () => document.hidden || !document.hasFocus();
   function pause(next: boolean) {
     if (next === paused || (!next && inactive())) return;
@@ -35,22 +24,51 @@ export function bindControls(
       session.pause();
       clear();
       neutralRequired = true;
-      pad = { x: 0, y: 0, look: 0, jump: false };
-    } else session.resume();
-    button.textContent = paused ? "Resume" : "Pause";
+      pad = { x: 0, y: 0, look: 0, jump: false, run: false };
+    } else {
+      session.resume();
+      if (panel) {
+        session.queue({
+          action: "autoRun",
+          source: "keyboard",
+          phase: "change",
+          value: profile.autoRun ? 1 : 0,
+        });
+        session.queue({
+          action: "lookGain",
+          source: "keyboard",
+          phase: "change",
+          value: profile.sensitivity - 1,
+        });
+      }
+    }
+    button.textContent = paused
+      ? "Resume"
+      : panel
+        ? "Pause & controls"
+        : "Pause";
     canvas.dataset.paused = String(paused);
-    canvas.focus({ preventScroll: true });
+    panel?.show(paused, () => pause(false));
+    if (!paused || !panel) canvas.focus({ preventScroll: true });
   }
   function keyboard(event: KeyboardEvent) {
     const down = event.type === "keydown";
     if (down && (event.altKey || event.metaKey || event.ctrlKey)) return;
-    if (event.code === "Escape" && down && !event.repeat) pause(!paused);
-    const action = keys[event.code];
+    if (panel?.key(event)) return;
+    const action = Object.keys(profile.keys).find(
+      (a) => profile.keys[a] === event.code,
+    );
+    if (panel && paused) return;
+    if (action === "pause") {
+      event.preventDefault();
+      if (down && !event.repeat) pause(!paused);
+      return;
+    }
     if (!action || paused) return;
     if (
       down &&
       event.target instanceof HTMLButtonElement &&
-      event.code === "Space"
+      (event.code === "Space" || event.code === "Enter")
     )
       return;
     event.preventDefault();
@@ -89,7 +107,10 @@ export function bindControls(
       session.queue({
         ...input,
         phase: "press",
-        value: Math.max(-1, Math.min(1, e.movementX / 200)),
+        value: Math.max(
+          -1,
+          Math.min(1, (e.movementX * profile.sensitivity) / 200),
+        ),
       });
       session.queue({ ...input, phase: "release", value: 0 });
     },
@@ -98,18 +119,26 @@ export function bindControls(
   if (inactive()) pause(true);
   function poll() {
     const device = readPad();
-    const menu = device?.buttons[9]?.pressed ?? false;
-    if (menu && !menuHeld) pause(!paused);
-    menuHeld = menu;
+    const buttons = Array.from(device?.buttons ?? [], (b, i) =>
+      b.pressed ? i : -1,
+    ).filter((i) => i >= 0);
+    const pressed = buttons.filter((i) => !previousButtons.includes(i));
+    previousButtons = buttons;
+    if (panel?.pad(pressed)) return;
+    if (pressed.includes(profile.buttons.pause)) pause(!paused);
     if (paused) return;
+    const move = profile.swap ? 2 : 0;
     const next = {
-      x: axis(device?.axes[0]),
-      y: axis(device?.axes[1]),
-      look: axis(device?.axes[2]),
-      jump: device?.buttons[0]?.pressed ?? false,
+      x: axis(device?.axes[move], profile.deadZone),
+      y: axis(device?.axes[move + 1], profile.deadZone),
+      look: axis(device?.axes[2 - move], profile.deadZone),
+      jump: buttons.includes(profile.buttons.jump),
+      run: buttons.includes(profile.buttons.run),
     };
     if (neutralRequired) {
-      neutralRequired = Boolean(next.x || next.y || next.look || next.jump);
+      neutralRequired = Boolean(
+        next.x || next.y || next.look || next.jump || next.run,
+      );
       return;
     }
     for (const action of ["x", "y", "look"] as const) {
@@ -121,6 +150,13 @@ export function bindControls(
           value: next[action],
         });
     }
+    if (next.run !== pad.run)
+      session.queue({
+        action: "padRun",
+        source: "gamepad",
+        phase: next.run ? "press" : "release",
+        value: next.run ? 1 : 0,
+      });
     if (next.jump !== pad.jump)
       session.queue({
         action: "jump",
@@ -137,6 +173,7 @@ export function bindControls(
     },
     dispose() {
       events.abort();
+      panel?.dispose();
       button.textContent = "Pause";
     },
   };

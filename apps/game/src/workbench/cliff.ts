@@ -5,6 +5,7 @@ import { createCliff } from "../rendering/cliff";
 import { mountViewport } from "../rendering/viewport";
 import { cliffLayout } from "../simulation/cliff-layout";
 import { activateFirstLight } from "../world/first-light";
+import { settings } from "./settings";
 
 if (!import.meta.env.DEV) throw new Error("Development only");
 const query = new URLSearchParams(location.search);
@@ -40,7 +41,7 @@ async function start() {
     "aria-label",
     "First Light cliff, mill and crossing",
   );
-  const leave = startCourse(view, scene, pause, layout);
+  const leave = startCourse(view, scene, pause, layout, settings());
   message.textContent = layout.blocked ? "Blocked crossing" : "First Light";
   pause.hidden = false;
   dispose = () => {

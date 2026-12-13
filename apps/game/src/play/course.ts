@@ -7,6 +7,7 @@ import { FixedSession, type Step } from "../simulation/fixed-session";
 import { createMotion } from "../simulation/motion";
 import type { Scenario } from "../simulation/scenario";
 import { bindControls } from "./controls";
+import type { ControlPanel } from "./profile";
 
 export { physicsReady };
 
@@ -15,6 +16,7 @@ export function startCourse(
   scenario: Scenario,
   pause: HTMLButtonElement,
   cliff?: CliffLayout,
+  panel?: ControlPanel,
 ) {
   const { canvas, scene, camera, cameraMount } = view;
   const session = new FixedSession(crypto.randomUUID(), scenario);
@@ -30,14 +32,23 @@ export function startCourse(
   const volumes = cliff
     ? obstacles.map((mesh) => ({
         mesh,
-        bounds: new Box3().setFromObject(mesh).expandByScalar(0.72),
+        bounds: new Box3().setFromObject(mesh).expandByScalar(0.18),
       }))
     : [];
   const eye = new Vector3();
   scene.add(walker.root);
-  const controls = bindControls(session, canvas, pause, motion.clear);
   let current = motion.pose(),
     previous = current;
+  const controls = bindControls(
+    session,
+    canvas,
+    pause,
+    () => {
+      motion.clear();
+      previous = current;
+    },
+    panel,
+  );
   const capture = new URLSearchParams(location.search).has("trace");
   function step(data: Step) {
     if (capture)
@@ -51,34 +62,67 @@ export function startCourse(
   const target = new Vector3(),
     direction = new Vector3();
   const ray = new Raycaster();
-  let hidden = new Set<(typeof obstacles)[number]>();
-  function draw(alpha: number, p: Pose) {
+  const hidden = new Set<(typeof obstacles)[number]>();
+  let reach = 5.6,
+    lastFrame = 0,
+    lastReturn = 0;
+  function draw(alpha: number, p: Pose, dt = 1 / 60) {
+    const reduced = panel?.profile.reduced ?? false;
+    const reset = lastReturn !== p.returns;
+    lastReturn = p.returns;
+    if (panel && camera.fov !== panel.profile.fov) {
+      camera.fov = panel.profile.fov;
+      camera.updateProjectionMatrix();
+    }
     const pos = walker.root.position;
     const x = MathUtils.lerp(previous.x, p.x, alpha),
       z = MathUtils.lerp(previous.z, p.z, alpha);
     const distance = Math.hypot(x - pos.x, z - pos.z);
     pos.set(x, MathUtils.lerp(previous.y, p.y, alpha), z);
-    walker.root.rotation.y = p.heading;
-    walker.animate(distance, p.grounded);
+    const angle = p.heading - walker.root.rotation.y;
+    walker.root.rotation.y +=
+      Math.atan2(Math.sin(angle), Math.cos(angle)) *
+      (reset || !cliff ? 1 : 1 - Math.exp(-24 * dt));
+    walker.animate(reset ? 0 : distance, p.grounded, dt, reduced);
     cameraMount.position.copy(pos);
     cameraMount.rotation.y = motion.yaw;
-    if (cliff) camera.position.set(0, 2.65, 5.6);
-    else camera.position.set(0, 4.2, 7.2);
-    target.copy(pos).y += cliff ? 1.65 : 1.04;
-    camera.lookAt(target);
-    camera.getWorldPosition(direction).sub(target);
-    // Remove geometry between the camera and the figure from this view.
-    ray.far = direction.length();
-    ray.set(target, direction.normalize());
     for (const mesh of hidden) mesh.visible = true;
-    hidden = new Set(
-      ray
-        .intersectObjects(obstacles, !!cliff)
-        .map((hit) => (cliff ? (hit.object.parent ?? hit.object) : hit.object)),
-    );
-    camera.getWorldPosition(eye);
-    for (const { mesh, bounds } of volumes)
-      if (bounds.containsPoint(eye)) hidden.add(mesh);
+    hidden.clear();
+    if (cliff) {
+      // Shorten the boom immediately before collision. In tight spaces
+      // remove only the intervening group so the figure still fits.
+      target.copy(pos).y += 1.65 - Math.max(0, pos.y) * (reduced ? 1 : 0.32);
+      direction
+        .set(Math.sin(motion.yaw), 1 / 5.6, Math.cos(motion.yaw))
+        .normalize();
+      ray.set(target, direction);
+      let limit = 5.6;
+      for (const { mesh, bounds } of volumes) {
+        if (!ray.ray.intersectBox(bounds, eye)) continue;
+        const room = bounds.containsPoint(target)
+          ? 0
+          : Math.hypot(eye.x - x, eye.z - z) - 0.25;
+        if (room < 2.8) hidden.add(mesh);
+        else limit = Math.min(limit, room);
+      }
+      reach = reset
+        ? limit
+        : Math.min(limit, MathUtils.damp(reach, limit, 7, dt));
+      camera.position.set(0, 1.65 + reach / 5.6, reach);
+
+      camera.position.y += target.y - pos.y - 1.65;
+      target.y -= 0.8 * (1 - reach / 5.6);
+      camera.lookAt(target);
+    } else {
+      camera.position.set(0, 4.2, 7.2);
+      target.copy(pos).y += 1.04;
+      camera.lookAt(target);
+      camera.getWorldPosition(direction).sub(target);
+      ray.far = direction.length();
+      ray.set(target, direction.normalize());
+      for (const hit of ray.intersectObjects(obstacles, false))
+        hidden.add(hit.object);
+    }
     for (const mesh of hidden) mesh.visible = false;
   }
   let droppedTicks = 0;
@@ -87,11 +131,22 @@ export function startCourse(
     controls.poll();
     const { alpha, dropped } = session.frame(now, step);
     droppedTicks += dropped;
-    if (!controls.paused) draw(alpha, current);
+    if (!controls.paused)
+      draw(alpha, current, Math.min(0.1, (now - lastFrame) / 1000));
+    lastFrame = now;
     if (capture)
       canvas.dataset.pose = JSON.stringify({
         ...current,
         yaw: motion.yaw,
+        ...(cliff
+          ? {
+              reach,
+              hidden: hidden.size,
+              eyeHeight: camera.position.y + walker.root.position.y,
+              fov: camera.fov,
+              reduced: panel?.profile.reduced,
+            }
+          : {}),
         tick: session.tick,
         droppedTicks,
         paused: controls.paused,

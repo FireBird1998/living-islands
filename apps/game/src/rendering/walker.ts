@@ -82,17 +82,19 @@ export function makeWalker(explorer = false) {
     part(leg, leather, 0, -0.347, -0.04, 0.22, 0.19, 0.32);
     return { arm, leg, side };
   });
-  let phase = 0;
+  let phase = 0,
+    air = 0;
   return {
     root,
-    animate(distance: number, grounded: boolean) {
-      phase += distance * 5;
+    animate(distance: number, grounded: boolean, dt = 1 / 60, reduced = false) {
+      air += ((grounded ? 0 : 1) - air) * (1 - Math.exp(-23 * dt));
+      phase += distance * (explorer ? 3.35 : 5);
       const swing = distance > 0.0001 ? Math.sin(phase) : 0;
-      torso.position.y = grounded ? 0.03 * Math.abs(swing) : 0;
+      torso.position.y = reduced ? 0 : 0.03 * Math.abs(swing) * (1 - air);
       for (const { side, arm, leg } of limbs) {
-        arm.rotation.x = grounded ? -side * swing * 0.61 : 0;
-        arm.rotation.z = side * (grounded ? 0.11 : 1.15);
-        leg.rotation.x = side * (grounded ? swing * 0.69 : 0.45);
+        arm.rotation.x = -side * swing * 0.61 * (1 - air);
+        arm.rotation.z = side * (0.11 + 1.04 * air);
+        leg.rotation.x = side * (swing * 0.69 * (1 - air) + 0.45 * air);
       }
     },
     dispose() {

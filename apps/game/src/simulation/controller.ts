@@ -87,8 +87,14 @@ export function createController(
   }
   return {
     pose,
-    step(side: number, forward: number, yaw: number, jump: boolean) {
-      const scale = (3.6 * dt) / Math.max(1, Math.hypot(side, forward));
+    step(
+      side: number,
+      forward: number,
+      yaw: number,
+      jump: boolean,
+      speed = 3.6,
+    ) {
+      const scale = (speed * dt) / Math.max(1, Math.hypot(side, forward));
       const dx = scale * (side * Math.cos(yaw) - forward * Math.sin(yaw));
       const dz = scale * (-side * Math.sin(yaw) - forward * Math.cos(yaw));
       if (dx || dz) heading = Math.atan2(-dx, -dz);
