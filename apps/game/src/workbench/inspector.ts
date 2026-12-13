@@ -106,6 +106,19 @@ export function inspector(
   const diagnostic = get("diagnostic");
   apply.disabled = reset.disabled = true;
   let active = initial;
+  function presentSource() {
+    const scene = active.scenario;
+    editor.readOnly = true;
+    get("identity").textContent = "Loading…";
+    editor.value = active.program;
+    const link = new URL(location.href);
+    link.searchParams.set("seed", String(scene.seed));
+    link.hash = new URLSearchParams({ source: active.program }).toString();
+    get<HTMLAnchorElement>("scenario").href = link.href;
+    get("liveSeed").textContent = String(scene.seed);
+    get("content").textContent = String(scene.contentRevision);
+    get("activation").textContent = String(active.revision);
+  }
   function stage(fixture: Fixture) {
     active = fixture;
     apply.disabled = reset.disabled = true;
@@ -117,8 +130,7 @@ export function inspector(
       get("performance").textContent =
         "";
     diagnostic.textContent = "";
-    editor.value = active.program;
-    get("identity").textContent = "Loading…";
+    presentSource();
     restart(active);
   }
   apply.onclick = () => {
@@ -137,20 +149,14 @@ export function inspector(
     if (result.accepted) active = result.active;
     else diagnostic.textContent = result.diagnostic;
   }
+  presentSource();
   return {
     get fixture() {
       return active;
     },
     connect(layout: CliffLayout, quality: string, started: number) {
       const scene = layout.source;
-      editor.value = active.program;
-      const link = new URL(location.href);
-      link.searchParams.set("seed", String(scene.seed));
-      link.hash = new URLSearchParams({ source: active.program }).toString();
-      get<HTMLAnchorElement>("scenario").href = link.href;
-      get("liveSeed").textContent = String(scene.seed);
-      get("content").textContent = String(scene.contentRevision);
-      get("activation").textContent = String(active.revision);
+      editor.readOnly = false;
       select.replaceChildren(
         new Option("Select an entity…", ""),
         ...scene.entities.map((e) => new Option(e.id, e.id)),

@@ -116,8 +116,29 @@ try {
     .replace("77, 1,", "42, 2,")
     .replace('"footbridge"', '"meadow-crossing"');
   await get("program").fill(next);
-  await get("apply").click();
+  // Inspect the loading state in the same task, before a cached model
+  // can resolve. Slow responses must never leave the previous link live.
+  const loading = await page.evaluate(() => {
+    document.querySelector("#apply").click();
+    return {
+      seed: document.querySelector("#liveSeed").textContent,
+      source: new URLSearchParams(
+        new URL(document.querySelector("#scenario").href).hash.slice(1),
+      ).get("source"),
+      locked: document.querySelector("#program").readOnly,
+      disabled: document.querySelector("#reset").disabled,
+      session: document.querySelector("#inspector").dataset.session ?? null,
+    };
+  });
+  assert.deepEqual(loading, {
+    seed: "42",
+    source: next,
+    locked: true,
+    disabled: true,
+    session: null,
+  });
   const accepted = await snapshot("accepted", first.pose.sessionId);
+  assert.ok(await get("program").isEditable());
   assert.equal(accepted.activation, "2");
   assert.equal(accepted.content, "2");
   assert.equal(accepted.seed, "42");
@@ -180,6 +201,7 @@ try {
         viewport,
         cpu: cpus()[0].model,
         errors,
+        loading,
         records,
       },
       null,
