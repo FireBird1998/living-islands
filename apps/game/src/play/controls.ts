@@ -17,7 +17,8 @@ export function bindControls(
     previousButtons: number[] = [];
   let pad = { x: 0, y: 0, look: 0, jump: false, run: false };
   const inactive = () => document.hidden || !document.hasFocus();
-  function pause(next: boolean) {
+  const journal = panel?.journal;
+  function pause(next: boolean, read = false) {
     if (next === paused || (!next && inactive())) return;
     paused = next;
     if (next) {
@@ -48,14 +49,18 @@ export function bindControls(
         ? "Pause & controls"
         : "Pause";
     canvas.dataset.paused = String(paused);
-    panel?.show(paused, () => pause(false));
-    if (!paused || !panel) canvas.focus({ preventScroll: true });
+    if (paused && read && journal) journal.show(() => pause(false));
+    else if (!paused && journal?.open) journal.close();
+    else {
+      panel?.show(paused, () => pause(false));
+      if (!paused || !panel) canvas.focus({ preventScroll: true });
+    }
   }
   function keyboard(event: KeyboardEvent) {
     const down = event.type === "keydown";
     if (down && (event.altKey || event.metaKey || event.ctrlKey)) return;
     if (inactive() && down) return;
-    if (panel?.key(event)) return;
+    if (journal?.key(event) || panel?.key(event)) return;
     if (
       down &&
       ((event.target instanceof HTMLButtonElement &&
@@ -67,6 +72,11 @@ export function bindControls(
       (a) => profile.keys[a] === event.code,
     );
     if (panel && paused) return;
+    if (action === "journal") {
+      event.preventDefault();
+      if (down && !event.repeat) pause(true, true);
+      return;
+    }
     if (action === "pause") {
       event.preventDefault();
       if (down && !event.repeat) pause(!paused);
@@ -82,6 +92,15 @@ export function bindControls(
         value: down ? 1 : 0,
       });
   }
+  function observe(source: "pointer" | "gamepad") {
+    session.queue({ action: "observe", source, phase: "press", value: 1 });
+    session.queue({ action: "observe", source, phase: "release", value: 0 });
+  }
+  journal?.update(session);
+  journal?.connect(
+    () => pause(true, true),
+    () => observe("pointer"),
+  );
   canvas.tabIndex = 0;
   canvas.focus({ preventScroll: true });
   button.addEventListener("click", () => pause(!paused), { signal });
@@ -99,7 +118,8 @@ export function bindControls(
     { signal },
   );
   window.addEventListener("blur", suspend, { signal });
-  window.addEventListener("keydown", keyboard, { signal });
+  // Dialog Escape must reach us before development overlays consume it.
+  window.addEventListener("keydown", keyboard, { signal, capture: true });
   window.addEventListener("keyup", keyboard, { signal });
   canvas.addEventListener(
     "pointerdown",
@@ -140,7 +160,11 @@ export function bindControls(
       awaitRelease = buttons.length > 0;
       return;
     }
-    if (panel?.pad(pressed)) return;
+    if (journal?.pad(pressed) || panel?.pad(pressed)) return;
+    if (journal && pressed.includes(profile.buttons.journal)) {
+      pause(true, true);
+      return;
+    }
     if (pressed.includes(profile.buttons.pause)) pause(!paused);
     if (paused) return;
     const move = profile.swap ? 2 : 0;
@@ -157,6 +181,8 @@ export function bindControls(
       );
       return;
     }
+    if (journal && pressed.includes(profile.buttons.observe))
+      observe("gamepad");
     for (const action of ["x", "y", "look"] as const) {
       if (next[action] !== pad[action])
         session.queue({

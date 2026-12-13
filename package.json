@@ -20,6 +20,7 @@
     "test:controls": "ROUTE_INPUT=keyboard pnpm test:cliff && ROUTE_INPUT=pad pnpm test:cliff",
     "test:cliff": "pnpm --filter @living-islands/game exec node browser/cliff.mjs",
     "test:workbench": "pnpm --filter @living-islands/game exec node browser/workbench.mjs",
+    "test:journal": "pnpm --filter @living-islands/game exec node browser/journal.mjs",
     "test:scale": "pnpm --filter @living-islands/game exec node browser/scale.mjs",
     "verify:classic": "node apps/game/browser/verify.mjs"
   },

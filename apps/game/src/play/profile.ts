@@ -24,6 +24,16 @@ export function newProfile() {
 export type Profile = ReturnType<typeof newProfile>;
 export interface ControlPanel {
   profile: Profile;
+  journal?: {
+    connect(open: () => void, observe: () => void): void;
+    show(resume: () => void): void;
+    close(): void;
+    readonly open: boolean;
+    key(e: KeyboardEvent): boolean;
+    pad(pressed: number[]): boolean;
+    update(session: import("../simulation/fixed-session").FixedSession): void;
+    dispose(): void;
+  };
   show(open: boolean, resume: () => void): void;
   key(event: KeyboardEvent): boolean;
   pad(pressed: number[]): boolean;
