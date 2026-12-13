@@ -63,3 +63,12 @@ test("invalid values and ambiguous spawn positions fail before activation", () =
   ])
     assert.throws(() => decodeScenario({ ...valid, ...patch }), path);
 });
+
+test("the accepted record uses the same coordinates that passed validation", () => {
+  const source = structuredClone(valid);
+  let reads = 0;
+  Object.defineProperty(source.entities[0].position, 0, {
+    get: () => (++reads === 1 ? 0 : NaN),
+  });
+  assert.deepEqual(decodeScenario(source), valid);
+});

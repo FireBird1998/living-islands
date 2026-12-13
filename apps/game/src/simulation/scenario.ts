@@ -91,21 +91,16 @@ export function decodeScenario(input: unknown): Scenario {
     if (kind !== "spawn" && kind !== "landmark") {
       throw new TypeError(`${path}.kind: unknown kind`);
     }
-    if (
-      !Array.isArray(position) ||
-      position.length !== 3 ||
-      ![position[0], position[1], position[2]].every(Number.isFinite)
-    ) {
+    const point: Entity["position"] | undefined =
+      Array.isArray(position) && position.length === 3
+        ? [position[0], position[1], position[2]]
+        : undefined;
+    if (!point || !point.every(Number.isFinite)) {
       throw new TypeError(
         `${path}.position: expected three finite coordinates`,
       );
     }
-
-    return {
-      id: entityId,
-      kind,
-      position: [position[0], position[1], position[2]],
-    };
+    return { id: entityId, kind, position: point };
   });
   if (entities.filter((e) => e.kind === "spawn").length !== 1) {
     throw new TypeError("entities: expected one spawn");
