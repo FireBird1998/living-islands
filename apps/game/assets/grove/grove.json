@@ -10,7 +10,7 @@
   "lod": "near",
   "seed": 42,
   "credit": "Living Islands contributors (original Codex-assisted Blender modeling)",
-  "clearance": "local-review-only",
+  "clearance": "CC-BY-4.0",
   "models": [
     {
       "id": "MillHouse",

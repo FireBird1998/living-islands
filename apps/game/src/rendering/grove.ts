@@ -54,12 +54,16 @@ export async function loadGrove() {
       }
     }
     // Ground cover outside the playable corridor. The rocks sit in the
-    // base of the cascade, within its existing footprint.
+    // foam along the front lip of the cascade.
     const [wx, , wz] = layout.source.landmarks.Waterfall.position;
     for (let i = 0; i < 4; i++) {
-      const stone = place("rock", wx - 0.46 + i * 0.64, wz - 1.79);
+      const stone = place(
+        "rock",
+        wx - 0.64 + i * 0.76,
+        wz - (i === 0 || i === 3 ? 1.09 : 0.8),
+      );
       stone.rotation.y = i * 1.3;
-      stone.scale.setScalar(i % 2 ? 0.48 : 0.56);
+      stone.scale.setScalar(i === 0 || i === 3 ? 0.59 : 0.36);
     }
     const [cx, , cz] = layout.source.landmarks.Cottage.position;
     for (const sign of [-1, 1]) {

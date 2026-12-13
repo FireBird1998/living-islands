@@ -48,6 +48,10 @@ try {
       [13.5, 2.52, -21],
       [9.2, 1.91, -26],
     ],
+    cascade: [
+      [12, 1.9, -25.6],
+      [12.5, 0.7, -30.1],
+    ],
     woodland: [
       [-1, 2.65, -20],
       [-6, 1.65, -27],
@@ -63,6 +67,9 @@ try {
   for (const variant of ["blockout", "grove"]) {
     await p.goto(`${url}study.html`);
     runs[variant] = await p.evaluate(async (variant) => {
+      const { Raycaster, Vector3 } = await import(
+        "/node_modules/three/build/three.module.js"
+      );
       const { createCliff } = await import("/src/rendering/cliff.ts");
       const { loadGrove } = await import("/src/rendering/grove.ts");
       const { activateFirstLight } = await import("/src/world/first-light.ts");
@@ -91,6 +98,23 @@ try {
         view.drawInitialFrame();
         return { matrix: view.camera.matrixWorld.toArray(), ...view.measure() };
       };
+      window.visibleStones = () => {
+        const ray = new Raycaster();
+        const seen = new Set();
+        for (const mesh of view.scene.children.filter(
+          (n) => n.name === "MossStone",
+        )) {
+          const pos = mesh.position.clone();
+          for (const height of [0.1, 0.2, 0.35]) {
+            const ndc = new Vector3(pos.x, height, pos.z).project(view.camera);
+            if (Math.abs(ndc.x) > 1 || Math.abs(ndc.y) > 1) continue;
+            ray.setFromCamera(ndc, view.camera);
+            if (ray.intersectObjects(view.scene.children)[0]?.object === mesh)
+              seen.add(mesh);
+          }
+        }
+        return seen.size;
+      };
       window.turn = () => {
         view.setFrame((time) => {
           wheel.rotation.x = -time * 0.00042;
@@ -116,6 +140,13 @@ try {
         (points) => window.frame(...points),
         points,
       );
+      if (variant === "grove" && key === "cascade") {
+        frame.visibleStones = await p.evaluate(() => window.visibleStones());
+        assert.ok(
+          frame.visibleStones === 4,
+          "all four stones should be visible at the cascade",
+        );
+      }
       runs[variant].frames[key] = frame;
       if (variant === "grove")
         assert.deepEqual(frame.matrix, runs.blockout.frames[key].matrix);

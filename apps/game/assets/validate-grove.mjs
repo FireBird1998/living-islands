@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { Box3, LoadingManager, Vector3 } from "three";
+import { Box3, LoadingManager, Triangle, Vector3 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 const root = new URL("./grove/", import.meta.url);
@@ -103,14 +103,28 @@ export function measureScenery(scene, entry) {
       y = positions.getY(i),
       z = positions.getZ(i);
     if (id === "Waterwheel") radius = Math.max(radius, Math.hypot(y, z));
-    if (id === "Footbridge" && Math.abs(x) < 1.339)
-      assert.ok(y <= 0.0031, "deck obstruction");
     if (id === "MillHouse" && y < 0.41)
       assert.ok(Math.abs(x) <= 2.501 && Math.abs(z) <= 2.17, "foundation");
     if (id === "MillHouse" && x > 2.501 && Math.abs(z) < 1.55)
       assert.ok(y > 3.1, "wheel clearance");
   }
   if (id === "Footbridge") {
+    // Board vertices can lie entirely beneath the rails while their faces
+    // span the lane. Check clearance above the flush 3 mm nail heads.
+    const lane = new Box3(
+      new Vector3(-1.339, 0.0031, -4),
+      new Vector3(1.339, 2, 4),
+    );
+    const triangle = new Triangle();
+    for (let i = 0; i < geometry.index.count; i += 3) {
+      triangle.setFromAttributeAndIndices(
+        positions,
+        geometry.index.getX(i),
+        geometry.index.getX(i + 1),
+        geometry.index.getX(i + 2),
+      );
+      assert.ok(!lane.intersectsTriangle(triangle), "deck obstruction");
+    }
     assert.ok(bounds.min.distanceTo(new Vector3(-1.5, -0.28, -4)) < 0.0001);
     assert.ok(bounds.max.distanceTo(new Vector3(1.5, 1.06, 4)) < 0.0001);
   }
