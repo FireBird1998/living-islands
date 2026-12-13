@@ -82,13 +82,13 @@ Use `blender --background --factory-startup --python-exit-code 1 --python apps/g
 
 The [Web Audio synthesizer](../src/audio/synth.ts) creates each sound locally from arithmetic and oscillators. There are no recordings, sample libraries, voice models or external arrangements. These are development effects. The watermill has no mechanical track.
 
-| Sound | Source and trigger |
-| --- | --- |
-| Wind | Filtered seeded noise shaped by walking speed and a slow oscillation |
-| Water | Two bands of noise positioned at the waterfall with distance attenuation |
-| Grass | A brief high rustle with a soft falling tone at boot contact |
-| Wood | A lower tap with two resonances when the planted boot is on the deck |
-| Lumi | Two short rising tones at the first curious approach |
-| Distant call | Four descending partials at the outlook cue |
+| Sound        | Source and trigger                                                       |
+| ------------ | ------------------------------------------------------------------------ |
+| Wind         | Filtered seeded noise shaped by walking speed and a slow oscillation     |
+| Water        | Two bands of noise positioned at the waterfall with distance attenuation |
+| Grass        | A brief high rustle with a soft falling tone at boot contact             |
+| Wood         | A lower tap with two resonances when the planted boot is on the deck     |
+| Lumi         | Two short rising tones at the first curious approach                     |
+| Distant call | Four descending partials at the outlook cue                              |
 
 Original sound design by Living Islands contributors with Codex-assisted Web Audio synthesis. The six sounds in revision 1 are licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). Credit the contributors, link the license and indicate changes if adapting them. The synthesizer source remains [MIT licensed](../../../LICENSE). Private review recordings are excluded.
