@@ -6,7 +6,8 @@ import { cpus, platform, release } from "node:os";
 import { chromium } from "playwright";
 import { build, preview } from "vite";
 
-const dir = "../../.workspace/l21";
+const startup = process.argv.includes("--startup");
+const dir = startup ? "../../.workspace/l21/startup" : "../../.workspace/l21";
 await mkdir(dir, { recursive: true });
 const quick = process.argv.includes("--quick");
 const runs = quick ? 1 : 3;
@@ -53,7 +54,7 @@ function probe() {
           `${call}
  const end=performance.now();
  const {render, memory, programs}=renderer.info;
- globalThis.recordFrame?.(canvas,now,submit-begin,end-submit,render,memory,programs.length);`,
+ globalThis.recordFrame?.(canvas,now,submit-begin,end-submit,render,memory,programs.length,cameraMount.position);`,
         );
       }
       if (code !== source) return code;
@@ -202,9 +203,11 @@ async function comparisons() {
     try {
       await p.goto(`${base}browser/compare.html?material&${name}`);
       const result = await p.evaluate(() => window.result);
-      report.materials.push({ name, ...result });
+      const available =
+        result.backend === (name === "webgpu" ? "WebGPU" : "WebGL2");
+      report.materials.push({ name, available, ...result });
       console.log("Material", result);
-      if (result.backend)
+      if (available)
         captures[name] = await p
           .locator("canvas")
           .screenshot({ path: `${dir}/${name}.png` });
@@ -232,7 +235,34 @@ function instrument() {
       return result;
     };
   }
-  window.recordFrame = (canvas, now, update, submit, r, m, programs) => {
+  let origin;
+  window.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.code === "KeyW" && !window.keydown)
+        window.keydown = performance.now();
+    },
+    true,
+  );
+  window.recordFrame = (
+    canvas,
+    now,
+    update,
+    submit,
+    r,
+    m,
+    programs,
+    position,
+  ) => {
+    // The camera mount follows the interpolated character. Simulation
+    // coordinates alone can report movement one presented frame early.
+    if (!window.keydown) origin = { x: position.x, z: position.z };
+    else if (
+      origin &&
+      !window.moved &&
+      Math.hypot(position.x - origin.x, position.z - origin.z) > 0.04
+    )
+      window.moved = performance.now();
     const pose = JSON.parse(canvas.dataset.pose ?? "null");
     if (!pose) return;
     const { tick, sessionId, x, z, paused, droppedTicks } = pose;
@@ -253,8 +283,6 @@ function instrument() {
       m.textures,
       programs,
     ]);
-    if (!window.moved && Math.hypot(x, z) > 0.04)
-      window.moved = performance.now();
   };
 }
 async function route() {
@@ -302,6 +330,8 @@ async function route() {
             }));
           return {
             control: window.moved,
+            keydown: window.keydown,
+            response: window.moved - window.keydown,
             initialDraw: Number(canvas.dataset.initialDrawMs),
             ui: performance.getEntriesByName("first-contentful-paint")[0]
               ?.startTime,
@@ -316,7 +346,7 @@ async function route() {
           };
         });
         assert.equal(load.bytes > 0, cache === "cold");
-        assert.ok(load.ui > 0 && load.initialDraw > 0);
+        assert.ok(load.ui > 0 && load.initialDraw > 0 && load.response > 0);
         assert.equal(
           load.assets.filter((a) => a.file.endsWith(".glb")).length,
           9,
@@ -337,6 +367,10 @@ async function route() {
         await save();
       }
     }
+  if (startup) {
+    await page.close();
+    return;
+  }
   await cdp.send("Network.emulateNetworkConditions", {
     offline: false,
     latency: 0,
@@ -411,7 +445,7 @@ try {
     args: ["--enable-gpu"],
   });
   report.browser = browser.version();
-  await comparisons();
+  if (!startup) await comparisons();
   await route();
   assert.deepEqual(report.errors, []);
 } finally {
