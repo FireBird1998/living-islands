@@ -4,7 +4,7 @@ export function settings(): ControlPanel {
   const panel = document.createElement("dialog");
   panel.setAttribute("aria-labelledby", "controls-title");
   panel.innerHTML =
-    '<header><h1 id="controls-title">Trail controls</h1><button type="button">Resume</button></header><p>Choose a binding, then press a key or controller button. Shared bindings swap. Tab or D-pad moves focus. A chooses. Escape cancels a binding. B resumes.</p><div class="options"></div><div class="bindings"></div><p role="status"></p>';
+    '<header><h1 id="controls-title">Trail controls</h1><button type="button">Resume</button></header><p>Choose a binding, then press a key or controller button. Shared bindings swap. Tab or D-pad moves focus. A chooses. B or Escape cancels a binding. B resumes.</p><div class="options"></div><div class="bindings"></div><p role="status"></p>';
   document.body.append(panel);
   const status = panel.querySelector('[role="status"]') as HTMLElement;
   const resume = panel.querySelector("button") as HTMLButtonElement;
@@ -97,7 +97,7 @@ export function settings(): ControlPanel {
           status.textContent =
             mode === "keys"
               ? "Press a key. Escape cancels."
-              : "Press a controller button. Escape cancels.";
+              : "Press a controller button. B or Escape cancels.";
         },
       );
     }
@@ -160,13 +160,16 @@ export function settings(): ControlPanel {
     pad(pressed) {
       if (!panel.open) return false;
       if (capture) {
-        if (capture === "buttons" && pressed.length) {
+        if (pressed.includes(1)) cancel();
+        else if (capture === "buttons" && pressed.length) {
           rebind(profile.buttons, action, pressed[0]);
           cancel();
-        } else if (pressed.includes(1)) cancel();
+        }
         return true;
       }
-      const index = items.indexOf(document.activeElement);
+      const active = document.activeElement;
+      const index =
+        active instanceof HTMLButtonElement ? items.indexOf(active) : -1;
       const delta =
         pressed.includes(12) || pressed.includes(14)
           ? -1

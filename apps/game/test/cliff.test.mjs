@@ -54,7 +54,11 @@ test("both rails hold, stepping off the ridge returns to safe footing", () => {
       for (let i = 0; i < 200 && actor.pose().returns === 0; i++)
         actor.step(0, -1, 0, false);
       assert.equal(actor.pose().returns, 1);
-      assert.ok(Math.hypot(actor.pose().x, actor.pose().z) < 0.04);
+      assert.ok(
+        Math.abs(actor.pose().x - 1) < 0.15 &&
+          actor.pose().z > 3.3 &&
+          actor.pose().z < 3.5,
+      );
       assert.ok(actor.pose().grounded);
     } finally {
       actor.dispose();
@@ -128,5 +132,25 @@ test("an infeasible edit preserves the active cliff and names the anchor", () =>
     assert.equal(result.accepted, false, after);
     assert.equal(result.active, current);
     assert.match(result.diagnostic, anchor);
+  }
+});
+
+test("missed jumps beyond the outlook restore supported far-bank footing twice", () => {
+  const layout = cliffLayout(scene);
+  const actor = createController(scene, layout.solids);
+  try {
+    for (const [x, z] of layout.trail.slice(1)) assert.ok(walk(actor, x, z));
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      for (let i = 0; i < 100 && actor.pose().returns < attempt; i++)
+        actor.step(0, 1, 0, i === 0, 6.4);
+      const p = actor.pose();
+      assert.equal(p.returns, attempt);
+      assert.ok(
+        p.grounded && p.z < -37.5 && p.z >= -40.5 && Math.abs(p.x - 9) < 0.15,
+        JSON.stringify(p),
+      );
+    }
+  } finally {
+    actor.dispose();
   }
 });

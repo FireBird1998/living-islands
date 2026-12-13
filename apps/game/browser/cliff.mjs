@@ -128,8 +128,6 @@ try {
   if (mode) {
     assert.ok(sampled.some((p) => p.reach < 5.5 || p.hidden > 0));
     recording = false;
-    await page.goto(url);
-    await canvas.waitFor();
     checks = await challenge();
   } else {
     for (const [x, z] of route.slice().reverse()) await walk(x, z);

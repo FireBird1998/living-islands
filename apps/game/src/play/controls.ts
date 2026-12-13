@@ -54,7 +54,15 @@ export function bindControls(
   function keyboard(event: KeyboardEvent) {
     const down = event.type === "keydown";
     if (down && (event.altKey || event.metaKey || event.ctrlKey)) return;
+    if (inactive() && down) return;
     if (panel?.key(event)) return;
+    if (
+      down &&
+      ((event.target instanceof HTMLButtonElement &&
+        (event.code === "Space" || event.code === "Enter")) ||
+        (event.target instanceof HTMLAnchorElement && event.code === "Enter"))
+    )
+      return;
     const action = Object.keys(profile.keys).find(
       (a) => profile.keys[a] === event.code,
     );
@@ -65,12 +73,6 @@ export function bindControls(
       return;
     }
     if (!action || paused) return;
-    if (
-      down &&
-      event.target instanceof HTMLButtonElement &&
-      (event.code === "Space" || event.code === "Enter")
-    )
-      return;
     event.preventDefault();
     if (!event.repeat)
       session.queue({
@@ -117,6 +119,7 @@ export function bindControls(
     { signal },
   );
   if (inactive()) pause(true);
+  let awaitRelease = false;
   function poll() {
     const device = readPad();
     const buttons = Array.from(device?.buttons ?? [], (b, i) =>
@@ -124,6 +127,14 @@ export function bindControls(
     ).filter((i) => i >= 0);
     const pressed = buttons.filter((i) => !previousButtons.includes(i));
     previousButtons = buttons;
+    if (inactive()) {
+      awaitRelease = true;
+      return;
+    }
+    if (awaitRelease) {
+      awaitRelease = buttons.length > 0;
+      return;
+    }
     if (panel?.pad(pressed)) return;
     if (pressed.includes(profile.buttons.pause)) pause(!paused);
     if (paused) return;

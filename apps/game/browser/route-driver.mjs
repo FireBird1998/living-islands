@@ -86,21 +86,21 @@ export async function createDriver(page, read, shot, pad) {
     );
   }
   async function challenge() {
-    await steer(["s", "Shift"]);
-    await until((p) => p.z > 1.2);
-    await steer(["s", "Shift", "Escape"]);
+    await steer(["w", "Shift"]);
+    await until((p) => p.z < -38.7);
+    await steer(["w", "Shift", "Escape"]);
     const frozen = await until((p) => p.paused);
-    await steer(["s", "Shift"]);
+    await steer(["w", "Shift"]);
     await shot("pause");
     assert.equal((await read()).tick, frozen.tick);
-    await steer(["s", "Shift", "Escape"]);
+    await steer(["w", "Shift", "Escape"]);
     await until((p) => !p.paused);
-    await steer(["s", "Shift"]);
+    await steer(["w", "Shift"]);
     still(frozen, await ticks(10));
     await steer([]);
     await ticks(4);
     if (pad) {
-      await steer(["s"]);
+      await steer(["w"]);
       await ticks(6);
       await page.evaluate(() => {
         window.testPad.connected = false;
@@ -112,14 +112,19 @@ export async function createDriver(page, read, shot, pad) {
         window.testPad.connected = true;
       });
     }
-    await steer(["Shift", "s"]);
-    await until((p) => p.z > 3.6);
-    await steer(["Shift", "s", "Space"]);
+    await steer(["Shift", "w"]);
+    await until((p) => p.z < -40.2);
+    await steer(["Shift", "w", "Space"]);
     const jump = await until((p) => !p.grounded && p.y > 0.5);
     await shot("jump");
     const home = await until((p) => p.returns === 1);
     await steer([]);
-    assert.ok(home.grounded && Math.hypot(home.x, home.z) < 1);
+    assert.ok(
+      home.grounded &&
+        home.z < -38 &&
+        home.z >= -40.85 &&
+        Math.abs(home.x - 9) < 0.7,
+    );
     await ticks(4);
     await shot("recovery");
     await tap("Escape");
@@ -138,6 +143,34 @@ export async function createDriver(page, read, shot, pad) {
         await page.evaluate(() => document.activeElement.textContent),
         "Jump · Pad 0",
       );
+      await tap("Space");
+      await tap("Back");
+      const label = () =>
+        page.evaluate(() => document.activeElement.textContent);
+      assert.equal(await label(), "Jump · Pad 0");
+      await tap("Space");
+      await page.evaluate(() => {
+        window.testPad.connected = false;
+      });
+      await page.keyboard.press("Escape");
+      assert.equal(await label(), "Jump · Pad 0");
+      await page.evaluate(() => {
+        window.testPad.connected = true;
+        Object.defineProperty(document, "hasFocus", {
+          configurable: true,
+          value: () => false,
+        });
+        window.dispatchEvent(new Event("blur"));
+      });
+      await steer(["Down"]);
+      await page.waitForTimeout(180);
+      await page.evaluate(() => {
+        delete document.hasFocus;
+      });
+      await page.waitForTimeout(100);
+      assert.equal(await label(), "Jump · Pad 0");
+      await steer([]);
+      await page.waitForTimeout(120);
       await tap("Space");
       await tap("New");
       await tap("Back");
@@ -163,6 +196,23 @@ export async function createDriver(page, read, shot, pad) {
       "Mid-input pause, recovery, remapped jump and turn passed",
       pad ? "test pad" : "keyboard",
     );
+    if (!pad) {
+      await tap("Escape");
+      await until((p) => p.paused);
+      await page.getByText("Pause · Escape", { exact: true }).focus();
+      await page.keyboard.press("Enter");
+      await page.keyboard.press("Enter");
+      await tap("Escape");
+      await until((p) => !p.paused);
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Tab");
+      assert.equal(
+        await page.evaluate(() => document.activeElement.tagName),
+        "A",
+      );
+      await page.keyboard.press("Enter");
+      await page.waitForURL("**/workbench.html", { timeout: 4000 });
+    }
     return { frozen, jump, home, remapped };
   }
   return { steer, challenge };
