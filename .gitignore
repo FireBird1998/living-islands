@@ -1,0 +1,28 @@
+# Dependencies and local builds
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+*.tsbuildinfo
+*.log
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+
+# Workstation and editor files
+.DS_Store
+.idea/
+.workspace/
+*.blend[0-9]*
+*.blend@
+*.swp
+
+# Browser test output
+playwright-report/
+test-results/
