@@ -62,6 +62,19 @@ export function mountViewport(
   window.addEventListener("resize", resize);
   host.append(canvas);
   resize();
-  renderer.setAnimationLoop(() => renderer.render(stage.scene, camera));
-  return { cameraMount, camera, dispose };
+  let frame: ((now: number) => void) | null = null;
+  renderer.setAnimationLoop((now) => {
+    frame?.(now);
+    renderer.render(stage.scene, camera);
+  });
+  return {
+    cameraMount,
+    camera,
+    canvas,
+    scene: stage.scene,
+    dispose,
+    setFrame(update: typeof frame) {
+      frame = update;
+    },
+  };
 }
