@@ -2,6 +2,7 @@ import { Box3, MathUtils, Raycaster, Vector3 } from "three";
 import type { mountViewport } from "../rendering/viewport";
 import { makeWalker } from "../rendering/walker";
 import type { CliffLayout } from "../simulation/cliff-layout";
+import { createCompanion } from "../simulation/companion";
 import { type Pose, physicsReady } from "../simulation/controller";
 import { FixedSession, type Step } from "../simulation/fixed-session";
 import { createMotion } from "../simulation/motion";
@@ -35,6 +36,11 @@ export function startCourse(
 ) {
   const { canvas, scene, camera, cameraMount } = view;
   const motion = createMotion(scenario, cliff?.solids);
+  const companion = cliff ? createCompanion(cliff) : undefined;
+  let fox = companion?.pose(),
+    lastFox = fox;
+  const proxy = scene.getObjectByName("Companion");
+  const foxHead = proxy?.getObjectByName("CompanionHead");
   const site = cliff
     ? observationSite(cliff.source, cliff, motion.pose)
     : undefined;
@@ -74,6 +80,8 @@ export function startCourse(
         console.debug("Input", JSON.stringify(input));
     previous = current;
     current = motion.step(data);
+    lastFox = fox;
+    fox = companion?.step(current);
     if (
       site &&
       cliff &&
@@ -109,6 +117,32 @@ export function startCourse(
     if (panel && camera.fov !== panel.profile.fov) {
       camera.fov = panel.profile.fov;
       camera.updateProjectionMatrix();
+    }
+    if (fox && lastFox && proxy && foxHead) {
+      const { lerp, damp } = MathUtils;
+      const step = lerp(lastFox.travelled, fox.travelled, alpha);
+      const bob =
+        fox.clip === "Follow" && !reduced
+          ? 0.025 * Math.abs(Math.sin(step * 9))
+          : 0;
+      proxy.position.set(
+        lerp(lastFox.x, fox.x, alpha),
+        bob,
+        lerp(lastFox.z, fox.z, alpha),
+      );
+      proxy.rotation.y = lerp(lastFox.heading, fox.heading, alpha);
+      foxHead.rotation.x = damp(
+        foxHead.rotation.x,
+        fox.clip === "Investigate" ? 0.76 : 0,
+        11,
+        dt,
+      );
+      foxHead.rotation.z = damp(
+        foxHead.rotation.z,
+        fox.clip === "LookBack" ? 0.29 : 0,
+        9,
+        dt,
+      );
     }
     const pos = walker.root.position;
     const x = MathUtils.lerp(previous.x, p.x, alpha),
@@ -195,6 +229,7 @@ export function startCourse(
               discoveries: session.discovery ? 1 : 0,
               revision: session.session.revision,
               clip: walker.clip,
+              companion: fox,
               reach,
               hidden: hidden.size,
               eyeHeight: camera.position.y + walker.root.position.y,

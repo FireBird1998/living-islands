@@ -159,3 +159,11 @@ Open `/cliff.html?seed=42` in the development server. Press J or View to read th
 The session checks range and sightlines before recording a discovery. The OpenUI component renders authored local text and art from that discovery. No model, network service or player saves are needed.
 
 After the browser setup run `LOCAL_CHROME=1 pnpm test:journal` with installed Chrome, or omit the variable for Playwright Chromium. Inspect `.workspace/l11/journal.json`, the PNGs and `journal.webm`. The trace includes poses, the accessibility tree and Guidepup virtual screen reader phrases. It checks heading, observation, description and return button order, repeated remounts, camera rotation, focus recovery and a rapid Observe then Journal. The pad uses scripted Gamepad API events. Repeat with a physical controller and native screen reader for the hands-on accessibility pass.
+
+### Walk with Lumi
+
+The cliff study uses a moving scale proxy for the companion. Walk toward the violet flowers, pause a few metres away and watch Lumi investigate and turn back. Leave early, reach the flowers first or reverse halfway across the bridge. There is no escort gate.
+
+The fixed-step companion reads the explorer pose and the authored footprint. It takes direct safe segments or searches the bank and deck grid around obstacles. It cannot change player physics. The trace exposes heading, distance travelled, behaviour and requested clip for later rig integration.
+
+Use `pnpm test:companion` after browser setup. Set `LOCAL_CHROME=1` for installed Chrome. Inspect `.workspace/l09/walk.webm`, `walk.json` and the detour, look-back, reversal and crossing frames. The JSON includes the actual sampled explorer and companion poses. Run `pnpm test` for the dense grove, comparison against the same explorer inputs without a companion, blocked crossing and arrival order.

@@ -22,6 +22,7 @@
     "test:lumi": "pnpm --filter @living-islands/game exec node browser/character.mjs --lumi",
     "test:explorer": "pnpm --filter @living-islands/game exec node browser/character.mjs",
     "test:controls": "ROUTE_INPUT=keyboard pnpm test:cliff && ROUTE_INPUT=pad pnpm test:cliff",
+    "test:companion": "COMPANION=1 pnpm test:cliff",
     "test:cliff": "pnpm --filter @living-islands/game exec node browser/cliff.mjs",
     "test:workbench": "pnpm --filter @living-islands/game exec node browser/workbench.mjs",
     "test:journal": "pnpm --filter @living-islands/game exec node browser/journal.mjs",

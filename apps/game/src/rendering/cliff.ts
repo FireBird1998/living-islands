@@ -373,30 +373,47 @@ export function createCliff(
       sign * 0.5,
     );
   }
-  // Companion scale reference beside the observation patch.
-  const front = fz + 2.7;
+  // Presentation only. The companion never adds a player collider.
+  const companion = new Group(),
+    head = new Group();
+  companion.name = "Companion";
+  head.name = "CompanionHead";
+  companion.add(head);
+  scene.add(companion);
+  head.position.set(0, 0.36, 0.2);
   const ivory = 0xfff3c7;
-  place(round, ivory, fx - 0.18, 0.21, front - 1.3, 0.34, 0.32, 0.57);
-  place(round, ivory, fx - 0.18, 0.36, front - 1.07, 0.31, 0.29, 0.3);
+  place(round, ivory, 0, 0.21, 0, 0.34, 0.32, 0.57, 0, companion);
+  place(round, ivory, 0, 0, 0, 0.31, 0.29, 0.3, 0, head);
   for (const side of [-1, 1]) {
-    const x = fx - 0.18 + side * 0.1;
     place(
       cone,
       0x207373,
-      x,
-      0.52,
-      front - 1.07,
+      side * 0.1,
+      0.16,
+      0,
       0.12,
       0.22,
       0.13,
       -side * 0.36,
+      head,
     );
-    place(round, 0x222632, x, 0.36, front - 0.96, 0.04, 0.052, 0.042);
-    for (const z of [front - 1.16, front - 1.42])
-      place(pole, ivory, x, 0.105, z, 0.08, 0.21, 0.08);
+    place(round, 0x222632, side * 0.072, 0, 0.126, 0.04, 0.052, 0.042, 0, head);
+    for (const z of [-0.13, 0.13])
+      place(
+        pole,
+        ivory,
+        side * 0.085,
+        0.105,
+        z,
+        0.08,
+        0.21,
+        0.08,
+        0,
+        companion,
+      );
   }
-  place(round, ivory, fx + 0.09, 0.22, front - 1.48, 0.58, 0.17, 0.18, 0.56);
-  place(round, 0xffb536, fx + 0.32, 0.37, front - 1.48, 0.2, 0.16, 0.18, 0.56);
+  place(round, ivory, 0, 0.255, -0.37, 0.18, 0.2, 0.52, 0, companion);
+  place(round, 0xffb536, 0, 0.29, -0.59, 0.18, 0.18, 0.19, 0, companion);
 
   const [bx, , bz] = sceneData.landmarks.Bridge.position;
   place(cube, 0x51bbcc, bx - 1, -0.45, bz, 16, 0.42, 8);

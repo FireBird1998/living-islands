@@ -13,7 +13,12 @@ const scene = activateFirstLight(null, source, 0).active.scenario;
 const layout = cliffLayout(scene);
 const mode = process.env.ROUTE_INPUT;
 if (mode) assert.ok(["keyboard", "pad"].includes(mode));
-const dir = mode ? `../../.workspace/l05/${mode}` : "../../.workspace/l04";
+const companion = process.env.COMPANION === "1";
+const dir = companion
+  ? "../../.workspace/l09"
+  : mode
+    ? `../../.workspace/l05/${mode}`
+    : "../../.workspace/l04";
 await mkdir(dir, { recursive: true });
 const server = await createServer({ server: { host: "127.0.0.1", port: 0 } });
 let browser;
@@ -122,20 +127,77 @@ try {
     [9, "falls"],
     [10, "outlook"],
   ]);
-  for (const [i, [x, z]] of route.entries()) {
-    await walk(x, z);
-    if (mode && i === 6) {
-      await walk(x, z + 1.8);
+  const reactions = [];
+  if (companion) {
+    await walk(5, -3);
+    await shot("detour");
+    await walk(-1, -5.5);
+    for (const state of ["curiosity", "look-back", "rejoin", "wait"]) {
+      await page.waitForFunction(
+        (state) =>
+          JSON.parse(document.querySelector("canvas").dataset.pose).companion
+            .state === state,
+        state,
+        { timeout: 6000 },
+      );
+      if (state === "look-back") await page.waitForTimeout(425);
+      reactions.push(await read());
+      await shot(state);
+    }
+    await walk(1, -12);
+    await walk(1, -17);
+    await shot("middle");
+    await walk(1, -11);
+    await shot("reversal");
+    await walk(1, -22);
+    await shot("crossed");
+    await walk(3, -29);
+    await walk(7, -30);
+    await page.waitForFunction(
+      () => {
+        const p = JSON.parse(document.querySelector("canvas").dataset.pose);
+        return Math.hypot(p.x - p.companion.x, p.z - p.companion.z) < 1.6;
+      },
+      null,
+      { timeout: 4000 },
+    );
+    reactions.push(await read());
+    const states = new Set(
+      [...sampled, ...reactions].map((p) => p.companion.state),
+    );
+    for (const s of ["follow", "wait", "curiosity", "look-back", "rejoin"])
+      assert.ok(states.has(s), s);
+    assert.ok(sampled.some((p) => p.companion.z < -21));
+    assert.ok(sampled.every((p) => !p.returns));
+    const clearance = Math.min(
+      ...sampled
+        .filter((p) => Math.abs(p.z + 17) < 4)
+        .map((p) => Math.hypot(p.x - p.companion.x, p.z - p.companion.z)),
+    );
+    assert.ok(
+      Number.isFinite(clearance) && clearance > 0.65,
+      `bridge separation ${clearance}`,
+    );
+    console.log("Minimum sampled bridge separation", clearance);
+    await shot("together");
+    console.log("Unobstructed crossing and rejoin", states);
+  } else
+    for (const [i, [x, z]] of route.entries()) {
       await walk(x, z);
+      if (mode && i === 6) {
+        await walk(x, z + 1.8);
+        await walk(x, z);
+      }
+      if (stops.has(i)) {
+        await page.waitForTimeout(230);
+        await shot(stops.get(i));
+      }
     }
-    if (stops.has(i)) {
-      await page.waitForTimeout(230);
-      await shot(stops.get(i));
-    }
-  }
   await page.waitForTimeout(650);
   let checks;
-  if (mode) {
+  if (companion) {
+    checks = { reactions, sampled };
+  } else if (mode) {
     assert.ok(sampled.some((p) => p.reach < 5.5 || p.hidden > 0));
     recording = false;
     checks = await challenge();
