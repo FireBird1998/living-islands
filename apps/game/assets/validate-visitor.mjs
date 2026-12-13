@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { AnimationMixer, Box3, Vector3 } from "three";
-import { validateCharacter } from "./validate-character.mjs";
+import { checkSkin, validateCharacter } from "./validate-character.mjs";
 
 export const validateVisitor = () =>
   validateCharacter(
@@ -16,7 +16,7 @@ export const validateVisitor = () =>
         animations[0].validate() &&
           Math.abs(animations[0].duration - 10) < 0.001,
       );
-      const mesh = scene.getObjectByName("DriftwhaleSkin");
+      const mesh = checkVisitorSkin(scene);
       assert.ok(mesh?.isSkinnedMesh && mesh.geometry.attributes.color);
       assert.equal(mesh.geometry.index.count / 3, catalogue.triangles);
       assert.ok(catalogue.triangles >= 20000 && catalogue.triangles <= 50000);
@@ -52,3 +52,15 @@ export const validateVisitor = () =>
     },
     "buoyancy-centre",
   );
+
+export function checkVisitorSkin(scene) {
+  const meshes = [];
+  scene.traverse((o) => {
+    if (o.isMesh) meshes.push(o);
+  });
+  assert.equal(meshes.length, 1, "one mesh");
+  const [mesh] = meshes;
+  assert.ok(mesh.isSkinnedMesh && mesh.name === "DriftwhaleSkin");
+  checkSkin(mesh);
+  return mesh;
+}

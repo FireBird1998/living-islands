@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { validateVisitor } from "../assets/validate-visitor.mjs";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import {
+  checkVisitorSkin,
+  validateVisitor,
+} from "../assets/validate-visitor.mjs";
 import { cueTimes, encounter, flight } from "../src/simulation/encounter.ts";
 import { activateFirstLight } from "../src/world/first-light.ts";
 
@@ -12,9 +16,12 @@ const source = readFileSync(
 const scene = activateFirstLight(null, source, 0).active.scenario;
 test("one pass per walk starts on foot and continues when the explorer leaves", () => {
   const here = { x: 9, z: -38, grounded: true },
-    away = { ...here, z: -31 };
+    away = { ...here, x: 10, z: -31 };
   for (const start of [100, 800]) {
     const step = encounter(scene);
+    assert.equal(step(start - 5, here), undefined);
+    assert.equal(step(start - 4, { ...away, grounded: false }), undefined);
+    assert.equal(step(start - 3, here), undefined);
     assert.equal(step(start - 2, away), undefined);
     assert.equal(step(start - 1, { ...here, grounded: false }), undefined);
     const trace = new Map();
@@ -37,4 +44,26 @@ test("the arc banks over the outlook and descends continuously into the cloud la
 });
 test("the original bank clip loops and moves both fins and spine", async () => {
   await validateVisitor();
+});
+
+test("reject extra geometry, a bad fourth joint and incomplete weights", async () => {
+  const bytes = readFileSync(
+    new URL("../assets/driftwhale.glb", import.meta.url),
+  );
+  const { scene } = await new GLTFLoader().parseAsync(
+    bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length),
+    "",
+  );
+  const skin = checkVisitorSkin(scene);
+  const copy = skin.clone();
+  scene.add(copy);
+  assert.throws(() => checkVisitorSkin(scene), /one mesh/);
+  scene.remove(copy);
+  const { skinIndex, skinWeight } = skin.geometry.attributes;
+  const original = skinIndex.getW(100);
+  skinIndex.setW(100, skin.skeleton.bones.length);
+  assert.throws(() => checkVisitorSkin(scene), /joint index/);
+  skinIndex.setW(100, original);
+  skinWeight.setX(100, 0.5);
+  assert.throws(() => checkVisitorSkin(scene), /weight total/);
 });

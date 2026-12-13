@@ -217,6 +217,16 @@ try {
     const dive = await capture("dive", 627);
     const gone = await capture("gone", 930);
     assert.ok(bank.visitor && rising.visitor && dive.visitor);
+    const approach = sampled.filter((p) => p.passage);
+    assert.ok(
+      [...approach, ...history].some(
+        (p) => p.passage.elapsed < 105 && p.headPitch < -0.25,
+      ),
+      "Lumi should look up before the rise",
+    );
+    assert.ok(
+      Math.abs(bank.headPitch) < 0.03 && Math.abs(gone.headPitch) < 0.03,
+    );
     assert.equal(gone.visitor, undefined);
     assert.equal(gone.yaw, bank.yaw);
     assert.equal(gone.discoveries, 0);
@@ -261,7 +271,7 @@ try {
       turned,
       left,
       history,
-      approach: sampled.filter((p) => p.passage),
+      approach,
     };
   } else if (companion) {
     checks = { reactions, sampled };

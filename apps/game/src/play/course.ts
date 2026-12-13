@@ -141,7 +141,11 @@ export function startCourse(
       proxy.rotation.y = lerp(lastFox.heading, fox.heading, alpha);
       foxHead.rotation.x = damp(
         foxHead.rotation.x,
-        fox.clip === "Investigate" ? 0.76 : 0,
+        passage && passage.elapsed < 225
+          ? -0.61
+          : fox.clip === "Investigate"
+            ? 0.76
+            : 0,
         11,
         dt,
       );
@@ -249,6 +253,7 @@ export function startCourse(
               revision: session.session.revision,
               wheel: wheel?.rotation.x,
               passage,
+              headPitch: foxHead?.rotation.x,
               visitor: visitor?.root.visible
                 ? visitor.root.position.toArray()
                 : undefined,

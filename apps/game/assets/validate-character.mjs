@@ -98,16 +98,7 @@ export function measureExplorer({ scene, animations }, catalogue) {
     bone(id);
   assert.equal(bone("Pack").parent, bone("Spine"));
   assert.equal(bone("Emblem").parent, bone("Pack"));
-  const weights = skin.geometry.attributes.skinWeight,
-    indices = skin.geometry.attributes.skinIndex;
-  for (let i = 0; i < weights.count; i++) {
-    let sum = 0;
-    for (let j = 0; j < 4; j++) {
-      sum += weights.getComponent(i, j);
-      assert.ok(indices.getComponent(i, j) < joints.length);
-    }
-    assert.ok(Math.abs(sum - 1) < 1e-5);
-  }
+  checkSkin(skin);
   const bounds = new Box3().setFromObject(scene, true);
   for (const [i, point] of [bounds.min, bounds.max].entries())
     assert.ok(point.distanceTo(new Vector3(...catalogue.bounds[i])) < 0.0001);
@@ -193,4 +184,36 @@ export function measureExplorer({ scene, animations }, catalogue) {
   }
 
   return report;
+}
+
+export function checkSkin(skin) {
+  const joints = skin.skeleton.bones;
+  assert.equal(
+    new Set(joints.map((b) => b.name)).size,
+    joints.length,
+    "duplicate joint",
+  );
+  const {
+    skinIndex: indices,
+    skinWeight: weights,
+    position,
+  } = skin.geometry.attributes;
+  assert.equal(weights.count, position.count);
+  assert.equal(indices.count, position.count);
+  assert.equal(weights.itemSize, 4);
+  assert.equal(indices.itemSize, 4);
+  for (let i = 0; i < weights.count; i++) {
+    let total = 0;
+    for (let j = 0; j < 4; j++) {
+      const k = indices.getComponent(i, j),
+        w = weights.getComponent(i, j);
+      assert.ok(
+        Number.isInteger(k) && k >= 0 && k < joints.length,
+        "joint index",
+      );
+      assert.ok(w >= 0 && w <= 1, "skin weight");
+      total += w;
+    }
+    assert.ok(Math.abs(total - 1) < 0.00001, "weight total");
+  }
 }

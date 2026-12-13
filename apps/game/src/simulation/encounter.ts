@@ -17,14 +17,20 @@ export interface Passage {
 }
 export function encounter(world: FirstLight) {
   const [x, , z] = world.landmarks.Lookout.position;
+  const [fx, , fz] = world.landmarks.Waterfall.position;
+  let passedFalls = false;
   let start: number | undefined;
   return (
     tick: number,
     player: { x: number; z: number; grounded: boolean },
   ): Passage | undefined => {
     if (start === undefined) {
-      if (!player.grounded || Math.hypot(player.x - x, player.z - z) > 3.6)
+      if (!player.grounded) return;
+      if (!passedFalls) {
+        passedFalls = Math.hypot(player.x - fx, player.z - fz) < 3.6;
         return;
+      }
+      if (Math.hypot(player.x - x, player.z - z) > 3.6) return;
       start = tick;
     }
     const elapsed = Math.min(tick - start, cueTimes.gone);

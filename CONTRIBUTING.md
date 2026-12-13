@@ -134,7 +134,7 @@ After installing Chromium, run `pnpm test:workbench` for a disposable keyboard a
 
 With `pnpm dev` running, choose either First Light fixture in the workbench and follow **Walk the cliff route**. This opens a fresh 3D session with the selected variant and seed. You can also open `/cliff.html?seed=42` directly. Use WASD, arrow keys or drag to turn, Space to jump and Escape to pause. The browser Back action or Workbench link leaves the walk.
 
-Follow the flowers to the bridge, then pass the cottage on the left. Turn right toward the falls, follow the path to the outlook and return to the ridge. The deck is 3 m wide and 8 m long. Both side rails block walking. A fall returns the explorer to the last grounded bank position at least 1.5 m from its edge, with the ridge as fallback. Add `&scale` for a temporary distant silhouette, `&dense` for the second forest count, or `&blocked` for the deliberate crossing barrier. Use `&blockout` to compare the [scenery kit](apps/game/assets/README.md#whispering-grove-scenery) against the original scale proxies. The workbench and cliff page stay out of the production build.
+Follow the flowers to the bridge, then pass the cottage on the left. Turn right toward the falls, follow the path to the outlook and return to the ridge. The deck is 3 m wide and 8 m long. Both side rails block walking. A fall returns the explorer to the last grounded bank position at least 1.5 m from its edge, with the ridge as fallback. Use `&blockout&scale` for a temporary distant silhouette, `&dense` for the second forest count, or `&blocked` for the deliberate crossing barrier. Use `&blockout` to compare the [scenery kit](apps/game/assets/README.md#whispering-grove-scenery) against the original scale proxies. The workbench and cliff page stay out of the production build.
 
 After browser setup, run `pnpm test:cliff`. The default uses Playwright Chromium. Use `LOCAL_CHROME=1 pnpm test:cliff` to select installed Chrome with GPU acceleration. The test follows the authored waypoints using keyboard events and checks the barrier separately. Inspect `.workspace/l04/` for the uninterrupted round trip followed by the blocked pass, screenshots, sampled stops and a top-down plot of observed movement. Run from a Git checkout. The test traces the walk through `?trace&scale` and never writes player data. Run `pnpm test` for headless Rapier checks of both rails, a fall and the return trip.
 
@@ -163,6 +163,12 @@ Run `LOCAL_CHROME=1 pnpm test:meadow`. Compare the ridge, flower patch and outlo
 Use `/cliff.html?seed=42` in development. Look east from the bridge at the mill race. Follow the trail around the cottage to the waterfall. At the outlook, drag to turn through a full circle. The lit spray, mill channel and cloud banks are visual effects. They do not affect footing or observation. Low reduces the spray and cloud mesh detail, and skips the water glints. Reduced motion stops the moving water texture, spray and drifting sky.
 
 Run `LOCAL_CHROME=1 pnpm test:water` for the six camera pairs, a close view through the mist and an eight-second panorama for each setting. The study holds grass and shadows on High while changing the water and sky. Compare the two runs in `.workspace/l14/compared.json` and inspect `study.webm`. Frame timestamps include browser recording overhead. Use `LOCAL_CHROME=1 pnpm test:cliff` for an uninterrupted walk and return with the real player controls. See the meadow instructions for revision tagging in archives.
+
+### Test the outlook
+
+Walk past the falls and approach the outlook. Keep moving or turn away. Visiting twice during the same walk should result in a single pass. Reload the cliff fixture for a fresh walk. The journal is optional. The fixture does not write an adventure save.
+
+Run `LOCAL_CHROME=1 pnpm test:encounter` for an uninterrupted recording, screenshots and cue samples in `.workspace/l15/`. The second walk uses Low and includes a discovery, opening the journal and turning away. The browser uses real key events. The call event marks the timing for the separate audio mix. See the [asset notes](apps/game/assets/README.md#distant-visitor-credit) for production details.
 
 ### Read the First Light field journal
 
