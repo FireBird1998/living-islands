@@ -34,13 +34,12 @@ type Activation =
 function declarations(program: string) {
   if (program.length > 4096)
     throw new Error("source: limit the fixture to 4096 characters");
-  const lines = program
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean);
-  if (lines.length > 17) throw new Error("root: use at most 16 entities");
+  const lines = program.split(/\r?\n/);
   const statements = new Map<string, string>();
-  for (const [i, line] of lines.entries()) {
+  for (const [i, raw] of lines.entries()) {
+    const line = raw.trim();
+    if (!line) continue;
+    if (statements.size >= 17) throw new Error("root: use at most 16 entities");
     const parts = split(tokenize(line));
     const name = parts[0]?.id;
     if (

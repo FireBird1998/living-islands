@@ -83,3 +83,12 @@ test("only a complete, bounded static document can activate", () => {
     active.scenario.entities[0].position[1] = 1;
   }, TypeError);
 });
+
+test("a rejected edit reports its original line after blank lines", () => {
+  const { active } = activateFixture(null, source, 0);
+  const program = `\n\n${source.trimEnd().slice(0, -1)}`;
+  const result = activateFixture(active, program, 1);
+  assert.equal(result.accepted, false);
+  assert.match(result.diagnostic, /^line 5:/);
+  assert.equal(result.active, active);
+});
