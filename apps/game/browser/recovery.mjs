@@ -69,7 +69,7 @@ try {
   await page.mouse.move(705, 360, { steps: 10 });
   await page.mouse.up();
   await page.waitForFunction(
-    () => JSON.parse(document.querySelector("canvas").dataset.pose).yaw < -0.4,
+    () => JSON.parse(document.querySelector("canvas").dataset.pose).yaw < -0.66,
   );
   const turned = await read();
   assert.equal(start.sessionId, turned.sessionId);
@@ -87,13 +87,86 @@ try {
   assert.ok(paused.paused);
   assert.equal(paused.yaw, frozen.yaw);
   await dialog.getByRole("button", { name: "Resume" }).click();
-  await page.waitForFunction(
-    () => !JSON.parse(document.querySelector("canvas").dataset.pose).paused,
-  );
+  await page.waitForFunction((tick) => {
+    const p = JSON.parse(document.querySelector("canvas").dataset.pose);
+    return !p.paused && p.tick >= tick + 10;
+  }, paused.tick);
   const resumed = await read();
   assert.equal(resumed.yaw, turned.yaw);
+  assert.ok(Math.hypot(resumed.x - turned.x, resumed.z - turned.z) < 0.01);
   assert.equal(resumed.sessionId, start.sessionId);
   assert.equal(resumed.discoveries, 0);
+  // Start at the real selector and use only standard Gamepad API inputs.
+  await page.addInitScript(() => {
+    window.pad = {
+      connected: true,
+      index: 0,
+      mapping: "standard",
+      axes: [0, 0, 0, 0],
+      buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })),
+    };
+    Object.defineProperty(navigator, "getGamepads", {
+      value: () => [window.pad],
+    });
+  });
+  await page.goto(`${server.resolvedUrls.local[0]}workbench.html`);
+  const settle = () =>
+    page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        ),
+    );
+  async function tap(i) {
+    await settle();
+    await page.evaluate((i) => {
+      window.pad.buttons[i] = { pressed: true, value: 1 };
+    }, i);
+    if (i === 3) return;
+    await settle();
+    await page.evaluate((i) => {
+      window.pad.buttons[i] = { pressed: false, value: 0 };
+    }, i);
+    await settle();
+  }
+  await page.locator("#walk").waitFor();
+  await tap(15);
+  assert.match(await page.locator("#walk").getAttribute("href"), /dense/);
+  await tap(14);
+  await tap(3);
+  await page.waitForURL("**/cliff.html?seed=42");
+  await page.locator("canvas").waitFor();
+  await settle();
+  await page.evaluate(() => {
+    window.pad.axes = [-0.36, -1, 0, 0];
+  });
+  await page.getByRole("button", { name: /Observe/ }).waitFor();
+  await page.evaluate(() => {
+    window.pad.axes = [0, 0, 0, 0];
+  });
+  await tap(2);
+  await page.getByText("Meadow butterfly added to your journal").waitFor();
+  await tap(8);
+  await dialog.locator('article[data-state="new"]').waitFor();
+  await shot("pad-discovery");
+  const entry = await dialog.ariaSnapshot();
+  assert.match(entry, /Meadow butterfly/);
+  await tap(1);
+  await dialog.waitFor({ state: "hidden" });
+  await tap(9);
+  await dialog.getByRole("button", { name: "Resume" }).waitFor();
+  await shot("pad-pause");
+  await tap(0);
+  await dialog.waitFor({ state: "hidden" });
+  assert.equal(
+    await page.evaluate(() => document.activeElement.tagName),
+    "CANVAS",
+  );
+  await tap(8);
+  await dialog.locator('article[data-state="known"]').waitFor();
+  await tap(1);
+  await dialog.waitFor({ state: "hidden" });
+  assert.deepEqual(rejected, [["/assets/lumi.glb", 404]]);
   assert.deepEqual(errors, []);
   const commit =
     process.env.LI_GAME_REVISION ??
@@ -117,6 +190,7 @@ try {
         turned,
         paused,
         resumed,
+        entry,
       },
       null,
       2,

@@ -160,6 +160,13 @@ const actions = new Map<number, () => void>([
   [0, keys.KeyS],
   [1, keys.Escape],
   [2, keys.KeyR],
+  [
+    3,
+    () => {
+      const link = element<HTMLAnchorElement>("walk");
+      if (link.getClientRects().length) link.click();
+    },
+  ],
   [9, keys.KeyP],
   [12, keys.ArrowUp],
   [13, keys.ArrowDown],
