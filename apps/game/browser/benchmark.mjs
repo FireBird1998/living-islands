@@ -9,6 +9,7 @@ import { build, preview } from "vite";
 const startup = process.argv.includes("--startup");
 const dir = startup ? "../../.workspace/l21/startup" : "../../.workspace/l21";
 await mkdir(dir, { recursive: true });
+const isolate = process.argv.includes("--isolate");
 const quick = process.argv.includes("--quick");
 const runs = quick ? 1 : 3;
 const viewport = { width: 1920, height: 1080 };
@@ -115,6 +116,15 @@ const report = {
 const save = async () =>
   writeFile(`${dir}/benchmark.json`, JSON.stringify(report, null, 2));
 async function fresh() {
+  if (isolate || !browser) {
+    await browser?.close();
+    browser = await chromium.launch({
+      channel: "chrome",
+      args: ["--enable-gpu"],
+    });
+    report.browser = browser.version();
+    report.isolate = isolate;
+  }
   const p = await browser.newPage({ viewport, deviceScaleFactor: 1 });
   p.on("pageerror", (e) => report.errors.push(e.message));
   p.on("console", (m) => {
@@ -440,17 +450,7 @@ async function route() {
   await page.close();
 }
 try {
-  browser = await chromium.launch({
-    channel: "chrome",
-    args: ["--enable-gpu"],
-  });
-  report.browser = browser.version();
-  // On the headless worker Chrome can exit when the last page closes.
-  // Keep an empty page while each measured case gets a fresh context.
-  if (!startup) {
-    await browser.newPage();
-    await comparisons();
-  }
+  if (!startup) await comparisons();
   await route();
   assert.deepEqual(report.errors, []);
 } finally {

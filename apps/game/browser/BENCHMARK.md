@@ -1,6 +1,6 @@
 # First Light renderer measurements
 
-Use `pnpm benchmark` from the repository root with Chrome installed and other GPU workloads stopped. Allow several minutes. Use `pnpm benchmark --quick` for a smoke check. Use `pnpm benchmark --startup` to repeat the load series alone in `.workspace/l21/startup`. All modes use a fresh browser profile and a private loopback build with the development walk enabled. The regular game build has no benchmark entry. Keep the local output in `.workspace/l21`. Never serve the fixture directory publicly.
+Use `pnpm benchmark` from the repository root with Chrome installed and other GPU workloads stopped. Allow several minutes. Use `pnpm benchmark --quick` for a smoke check. Use `pnpm benchmark --startup` to repeat the load series alone in `.workspace/l21/startup`. On a remote Mac where Chrome exits between contexts, add `--isolate` to start each comparison case in its own browser process. This changes process cache reuse, so report these timings separately. All modes use a fresh browser profile and a private loopback build with the development walk enabled. The regular game build has no benchmark entry. Keep the local output in `.workspace/l21`. Never serve the fixture directory publicly.
 
 ## Reading the evidence
 
