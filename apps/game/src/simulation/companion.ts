@@ -101,10 +101,19 @@ export function createCompanion(layout: CliffLayout) {
       const still = state === "wait" || state === "look-back";
       // Choose one side on approach and hold it through a reversal. Switching
       // at the centre line would take the companion through the explorer.
-      const crossing = Math.abs(player.z - bz) <= 5.5;
+      const crossing =
+        Math.abs(player.z - bz) <= 5.5 && Math.abs(player.x - bx) <= 1.25;
       if (crossing && !lane) lane = player.x > bx ? -1 : 1;
       if (!crossing && Math.abs(point.z - bz) > 5.5) lane = 0;
-      const goal = crossing ? { x: bx + 0.91 * lane, z: player.z } : player;
+      const goal = crossing
+        ? {
+            x: Math.max(
+              player.x - 1.15,
+              Math.min(player.x + 1.15, bx + 0.91 * lane),
+            ),
+            z: player.z,
+          }
+        : player;
       const next =
         still || (curious && examined)
           ? undefined

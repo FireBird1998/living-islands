@@ -164,3 +164,43 @@ for (const speed of [3.6, 6.4])
       player.dispose();
     }
   });
+
+test("a detour beside either bridge approach keeps Lumi with the explorer", () => {
+  for (const speed of [3.6, 6.4]) {
+    const layout = cliffLayout(scene);
+    const h = harness(layout);
+    const player = createController(scene, layout.solids);
+    try {
+      for (const [x, z] of [
+        [6, -12],
+        [1, -12],
+        [1, -17],
+        [1, -12],
+        [-5, -12],
+        [1, -12],
+        [1, -22],
+        [6, -22],
+      ]) {
+        let p = player.pose();
+        for (let i = 0; i < 360 && distance(p, { x, z }) > 0.12; i++) {
+          p = player.step(
+            Math.abs(x - p.x) > 0.08 ? Math.sign(x - p.x) : 0,
+            Math.abs(z - p.z) > 0.08 ? Math.sign(p.z - z) : 0,
+            0,
+            false,
+            speed,
+          );
+          h.move(p);
+        }
+        assert.ok(distance(p, { x, z }) <= 0.12);
+        const fox = h.move(p, 160);
+        assert.ok(
+          distance(fox, p) < 1.86,
+          `detour to ${x},${z} leaves a gap of ${distance(fox, p)}`,
+        );
+      }
+    } finally {
+      player.dispose();
+    }
+  }
+});
