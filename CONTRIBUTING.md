@@ -233,3 +233,7 @@ Use a local checkout and the installed Chrome browser with GPU acceleration. Set
 | `pnpm test:first-light` | Ordinary route, scene detail changes, fresh session and a detour that crosses before observing | `l19` |
 
 Run `pnpm verify:classic` separately with the Playwright browser installed. The build test checks that the normal bundle omits the workbench, inspector and automated explorer. The virtual reader exercises the journal. Assess native screen reader behaviour and physical controller feel separately.
+
+### Measure First Light
+
+Use [the local benchmark guide](apps/game/browser/BENCHMARK.md) for the matched rendering comparison, cold and warm loads, route timings and limitations. Keep timing runs separate from video capture.

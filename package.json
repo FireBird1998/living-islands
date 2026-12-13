@@ -38,7 +38,8 @@
     "test:journal": "pnpm --filter @living-islands/game exec node browser/journal.mjs",
     "test:scale": "pnpm --filter @living-islands/game exec node browser/scale.mjs",
     "verify:classic": "node apps/game/browser/verify.mjs",
-    "test:recovery": "pnpm --filter @living-islands/game exec node browser/recovery.mjs"
+    "test:recovery": "pnpm --filter @living-islands/game exec node browser/recovery.mjs",
+    "benchmark": "pnpm --filter @living-islands/game exec node browser/benchmark.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11"
