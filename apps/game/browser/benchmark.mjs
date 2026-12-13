@@ -445,7 +445,12 @@ try {
     args: ["--enable-gpu"],
   });
   report.browser = browser.version();
-  if (!startup) await comparisons();
+  // On the headless worker Chrome can exit when the last page closes.
+  // Keep an empty page while each measured case gets a fresh context.
+  if (!startup) {
+    await browser.newPage();
+    await comparisons();
+  }
   await route();
   assert.deepEqual(report.errors, []);
 } finally {
