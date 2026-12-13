@@ -20,4 +20,4 @@ See [Contributing](CONTRIBUTING.md) for how to take part during design.
 
 ## License
 
-The project's code is available under the [MIT License](LICENSE). The [First Light explorer model and its eight animations](apps/game/assets/README.md#explorer-credit) and [Lumi with four animations](apps/game/assets/README.md#lumi-credit) are available under CC BY 4.0. Other assets require their own terms.
+The project's code is available under the [MIT License](LICENSE). The [First Light explorer model and its eight animations](apps/game/assets/README.md#explorer-credit) and [Lumi with four animations](apps/game/assets/README.md#lumi-credit) are available under CC BY 4.0. Both [meadow butterfly depictions](apps/game/assets/README.md#meadow-butterfly-credit) use the same license. Other assets require their own terms.

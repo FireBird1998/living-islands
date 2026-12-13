@@ -55,3 +55,7 @@ The runtime keeps each blended paw at least 32 mm above the local floor at its j
 ### Lumi credit
 
 [Lumi revision 1](lumi.glb) and the four embedded animations by Living Islands contributors. Original Codex-assisted Blender design and animation licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). Credit the contributors, link the license and indicate changes when adapting the asset. The [catalogue](lumi.json) records the digest and clips. The [generator](export_lumi.py) and [rig tools](character.py) remain [MIT licensed](../../../LICENSE).
+
+### Meadow butterfly credit
+
+The [journal plate](../src/workbench/journal.tsx) and [in-world butterfly](../src/rendering/cliff.ts) are original artwork by Living Islands contributors, created with Codex-assisted SVG and Three.js drawing. These two depictions are licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). Credit the contributors, link the license and indicate changes when adapting the artwork. The interface and rendering code remain [MIT licensed](../../../LICENSE).
