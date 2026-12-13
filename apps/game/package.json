@@ -7,10 +7,16 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test",
     "build": "pnpm typecheck && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:browser": "node browser/viewport.mjs"
   },
   "devDependencies": {
+    "@types/three": "0.187.0",
+    "playwright": "1.66.0",
     "typescript": "7.0.2",
     "vite": "8.4.2"
+  },
+  "dependencies": {
+    "three": "0.187.0"
   }
 }
