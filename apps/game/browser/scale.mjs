@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { arch, platform, release } from "node:os";
@@ -69,6 +70,7 @@ try {
     assert.equal(data.width, 1024);
     assert.equal(data.heightPixels, 640);
     assert.ok(Math.abs(data.height - 1) < 0.0001);
+    assert.equal(data.modelDraws, 60);
     assert.ok(data.calls >= 2 && data.triangles >= reference.triangles);
     assert.equal(data.samples.length, 60);
     assert.ok(
@@ -90,6 +92,11 @@ try {
   assert.deepEqual(errors, []);
   const record = {
     buildId,
+    commit:
+      process.env.LI_GAME_REVISION ??
+      execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
+    machine: process.env.LI_MACHINE ?? "local",
+    fixtureRevision: entries[0].revision,
     environment: [platform(), release(), arch()],
     browser: browser.version(),
     renderer: "SwiftShader WebGL 2",

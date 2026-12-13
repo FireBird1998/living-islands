@@ -70,6 +70,12 @@ async function measure(host: HTMLElement, output: HTMLOutputElement) {
       Math.abs(bounds.min.y) > 0.0001
     )
       throw new Error("Expected a one-metre post on the ground");
+    const mesh = model.scene.getObjectByName("ScalePost");
+    if (!(mesh instanceof Mesh)) throw new Error("Missing ScalePost mesh");
+    let modelDraws = 0;
+    mesh.onAfterRender = () => {
+      modelDraws++;
+    };
     view.scene.add(model.scene);
     // Collect only frames drawn with the loaded model.
     let previous: number | undefined;
@@ -90,6 +96,7 @@ async function measure(host: HTMLElement, output: HTMLOutputElement) {
         output.dataset.result = JSON.stringify({
           height,
           firstDrawMs,
+          modelDraws,
           bytes: bytes.byteLength,
           ...metrics,
           samples,
