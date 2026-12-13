@@ -1,4 +1,5 @@
 import { Box3, MathUtils, Raycaster, Vector3 } from "three";
+import type { Footprint, trailSound } from "../audio/trail";
 import type { mountViewport } from "../rendering/viewport";
 import type { loadVisitor } from "../rendering/visitor";
 import { makeWalker } from "../rendering/walker";
@@ -25,6 +26,7 @@ export interface Walker {
     reset: boolean,
   ): void;
   readonly clip?: string;
+  readonly contact?: Footprint;
   dispose(): void;
 }
 
@@ -36,6 +38,7 @@ export function startCourse(
   panel?: ControlPanel,
   walker: Walker = makeWalker(),
   visitor?: Awaited<ReturnType<typeof loadVisitor>>,
+  sound?: ReturnType<typeof trailSound>,
 ) {
   const { canvas, scene, camera, cameraMount } = view;
   const motion = createMotion(scenario, cliff?.solids);
@@ -75,10 +78,12 @@ export function startCourse(
     canvas,
     pause,
     () => {
+      sound?.pause();
       motion.clear();
       previous = current;
     },
     panel,
+    sound?.activatePad,
   );
   const capture = new URLSearchParams(location.search).has("trace");
   function step(data: Step) {
@@ -184,6 +189,15 @@ export function startCourse(
       Math.atan2(Math.sin(angle), Math.cos(angle)),
       reset,
     );
+    sound?.update({
+      tick: session.tick,
+      ear: pos,
+      yaw: motion.yaw,
+      speed: reset ? 0 : distance / Math.max(dt, 0.001),
+      foot: walker.contact,
+      companion: fox,
+      passage,
+    });
     cameraMount.position.copy(pos);
     cameraMount.rotation.y = motion.yaw;
     for (const mesh of hidden) mesh.visible = true;
@@ -270,6 +284,7 @@ export function startCourse(
               revision: session.session.revision,
               wheel: wheel?.rotation.x,
               passage,
+              sound: sound?.trace(),
               headPitch: foxHead?.rotation.x,
               visitor: visitor?.root.visible
                 ? visitor.root.position.toArray()
@@ -294,6 +309,7 @@ export function startCourse(
     session.dispose();
     motion.dispose();
     visitor?.dispose();
+    sound?.dispose();
     walker.dispose();
   };
 }

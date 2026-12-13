@@ -7,6 +7,7 @@ import { createServer } from "vite";
 import { cliffLayout } from "../src/simulation/cliff-layout.ts";
 import { activateFirstLight } from "../src/world/first-light.ts";
 import { createDriver } from "./route-driver.mjs";
+import { monitor, prepare, verifySound } from "./sound.mjs";
 
 const source = await readFile("src/fixtures/first-light.openui", "utf8");
 const scene = activateFirstLight(null, source, 0).active.scenario;
@@ -15,13 +16,18 @@ const mode = process.env.ROUTE_INPUT;
 if (mode) assert.ok(["keyboard", "pad"].includes(mode));
 const companion = process.env.COMPANION === "1";
 const encounter = process.env.ENCOUNTER === "1";
-const dir = encounter
-  ? "../../.workspace/l15"
-  : companion
-    ? "../../.workspace/l09"
-    : mode
-      ? `../../.workspace/l05/${mode}`
-      : "../../.workspace/l04";
+const audio = process.env.AUDIO_STUDY;
+const muted = audio === "muted";
+if (audio) assert.ok(muted || audio === "audible");
+const dir = audio
+  ? `../../.workspace/l16/${audio}`
+  : encounter
+    ? "../../.workspace/l15"
+    : companion
+      ? "../../.workspace/l09"
+      : mode
+        ? `../../.workspace/l05/${mode}`
+        : "../../.workspace/l04";
 await mkdir(dir, { recursive: true });
 const server = await createServer({ server: { host: "127.0.0.1", port: 0 } });
 let browser;
@@ -109,6 +115,7 @@ try {
     execFileSync("git", ["rev-parse", "HEAD"], {
       encoding: "utf8",
     }).trim();
+  const startMix = audio ? await monitor(page, dir) : null;
   await page.goto(url);
   await canvas.waitFor({ timeout: 20000 });
   await page.waitForTimeout(500);
@@ -122,6 +129,8 @@ try {
   );
   assert.ok(Number.isFinite(initialDrawMs));
   await shot("ridge");
+  const peak = audio ? await prepare(page, read, muted) : 0;
+  const stopMix = await startMix?.();
   const route = layout.trail.slice(1);
   const stops = new Map([
     [1, "flowers"],
@@ -198,7 +207,18 @@ try {
     }
   await page.waitForTimeout(650);
   let checks;
-  if (encounter) {
+  if (audio) {
+    checks = await verifySound({
+      page,
+      read,
+      shot,
+      sampled,
+      stopMix,
+      muted,
+      url,
+      peak,
+    });
+  } else if (encounter) {
     const history = [];
     const capture = async (name, min) => {
       const deadline = Date.now() + 22000;
