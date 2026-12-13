@@ -1,0 +1,25 @@
+{
+  "id": "lumi",
+  "revision": 1,
+  "file": "lumi.glb",
+  "sources": {
+    "export_lumi.py": "74b124556057c3df47090e6da46faa1309d7d6d465f7ce9515a9628102673ff1",
+    "character.py": "b859ae8da532a983117ec5fd1c1a5b1d22e8f176bf1760fbde915fe8ccdac277"
+  },
+  "credit": "Living Islands contributors (original Codex-assisted Blender design and animation)",
+  "clearance": "local-review-only",
+  "origin": "ground-centre",
+  "units": "metres",
+  "up": "Y",
+  "front": "+Z",
+  "materials": ["TrailPaint"],
+  "sockets": [],
+  "clips": ["Wait", "Follow", "LookBack", "Investigate"],
+  "bounds": [[-0.205, 0.0, -0.537], [0.205, 0.645, 0.386]],
+  "triangles": 11136,
+  "dependencies": [],
+  "lod": "near",
+  "collision": "simulation",
+  "bytes": 1365788,
+  "sha256": "a46232d680e2a176e9860a29fde65e60d9b38dca39573a0fe0cb9288134f73fd"
+}
