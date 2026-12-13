@@ -17,12 +17,14 @@ import {
 } from "three";
 import type { CliffLayout, Solid } from "../simulation/cliff-layout";
 import type { FirstLight } from "../world/first-light";
+import type { Grove } from "./grove";
 
 // Deliberately simple silhouettes. Every walkable face comes from the physics layout.
 export function createCliff(
   sceneData: FirstLight,
   layout: CliffLayout,
   scaleStudy = false,
+  grove?: Grove,
 ) {
   const scene = new Scene();
 
@@ -209,7 +211,16 @@ export function createCliff(
       if (i < 6) place(cube, wood, 0, 0, 0, 0.16, 2.7, 0.35, a, g);
     }
   }
+  grove?.attach(scene, layout);
   for (const s of layout.solids) {
+    if (
+      grove &&
+      ["cottage", "wheel", "deck", "rail", "trunk"].includes(s.kind)
+    ) {
+      // Keep the blockout random sequence for matched scenery comparisons.
+      if (s.kind === "trunk") random();
+      continue;
+    }
     const { x, y, z, w, h, d } = s;
     const occluder = ["trunk", "cascade", "barrier"].includes(s.kind)
       ? new Group()
@@ -536,6 +547,7 @@ export function createCliff(
         ...paints.values(),
       ])
         resource.dispose();
+      grove?.dispose();
       sun.shadow.dispose();
     },
   };

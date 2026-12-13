@@ -59,3 +59,15 @@ The runtime keeps each blended paw at least 32 mm above the local floor at its j
 ### Meadow butterfly credit
 
 The [journal plate](../src/workbench/journal.tsx) and [in-world butterfly](../src/rendering/cliff.ts) are original artwork by Living Islands contributors, created with Codex-assisted SVG and Three.js drawing. These two depictions are licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). Credit the contributors, link the license and indicate changes when adapting the artwork. The interface and rendering code remain [MIT licensed](../../../LICENSE).
+
+## Whispering Grove scenery
+
+Run `pnpm dev` and open `/cliff.html?seed=42`. Compare with `&blockout`. Both use the same validated banks, trunk locations, bridge, rails, mill and wheel colliders. The house sits on its foundation centre and the bridge origin is the centre of its level walking surface. The wheel turns around local X at the authored 1.55 m axle height, driven by the simulation clock. The shrub and mossy stone are decorative. The wheel and the water effects can be reviewed separately.
+
+Rebuild the scale reference first. Use `blender --background --factory-startup --python-exit-code 1 --python apps/game/assets/export_grove.py` in a separate process. The editable study, six GLBs and manifest are under `.workspace/grove/`. Only copy a candidate into the development catalogue on an isolated branch. Re-exporting requires fresh review and clearance.
+
+Use `pnpm validate:grove` for source and model digests, offsets, geometry, deck edges, foundation and rotating clearance. After browser setup, run `LOCAL_CHROME=1 pnpm test:grove` for six matched camera pairs, scene counters and a rotating wheel study in `.workspace/l12/`. Use `pnpm test:controls` for real walks across the bridge and `pnpm test` for rail, threshold and obstruction regressions. Use `LI_GAME_REVISION` for the exact revision when testing a source archive.
+
+### Grove scenery credit
+
+The [mill house](grove/MillHouse.glb), [waterwheel](grove/Waterwheel.glb), [footbridge](grove/Footbridge.glb), [grove tree](grove/GroveTree.glb), [fern bush](grove/FernBush.glb) and [mossy stone](grove/MossStone.glb) are original models by Living Islands contributors, created with Codex-assisted Blender modeling. These six revision 1 exports are licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). Credit the contributors, link the license and indicate changes when adapting the models. The [catalogue](grove/grove.json) lists their SHA-256 digests. The [generator](export_grove.py) and rendering code remain [MIT licensed](../../../LICENSE).

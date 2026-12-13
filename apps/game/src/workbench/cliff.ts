@@ -5,6 +5,7 @@ import dense from "../fixtures/first-light-dense.openui?raw";
 import { physicsReady, startCourse } from "../play/course";
 import { createCliff } from "../rendering/cliff";
 import { createExplorer } from "../rendering/explorer";
+import { loadGrove } from "../rendering/grove";
 import { mountViewport } from "../rendering/viewport";
 import { cliffLayout } from "../simulation/cliff-layout";
 import { activateFirstLight } from "../world/first-light";
@@ -33,18 +34,27 @@ async function start() {
   const layout = cliffLayout(scene, query.has("blocked"));
   await physicsReady;
   if (retired) return;
-  const explorer = createExplorer(await new GLTFLoader().loadAsync(model));
+  const grove = query.has("blockout") ? undefined : await loadGrove();
+  const explorer = await new GLTFLoader()
+    .loadAsync(model)
+    .then(createExplorer)
+    .catch((error) => {
+      grove?.dispose();
+      throw error;
+    });
   if (retired) {
+    grove?.dispose();
     explorer.dispose();
     return;
   }
   const host = document.querySelector("main") as HTMLElement;
   const view = mountViewport(
     host,
-    () => createCliff(scene, layout, query.has("scale")),
+    () => createCliff(scene, layout, query.has("scale"), grove),
     () => fail("Graphics lost. Reload to restart."),
   );
   if (!view) {
+    grove?.dispose();
     explorer.dispose();
     return fail("This scene needs WebGL 2.");
   }
