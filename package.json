@@ -22,6 +22,8 @@
     "test:lumi": "pnpm --filter @living-islands/game exec node browser/character.mjs --lumi",
     "test:explorer": "pnpm --filter @living-islands/game exec node browser/character.mjs",
     "test:controls": "ROUTE_INPUT=keyboard pnpm test:cliff && ROUTE_INPUT=pad pnpm test:cliff",
+    "test:audio": "ROUTE_INPUT=keyboard AUDIO_STUDY=audible pnpm test:cliff",
+    "test:muted": "ROUTE_INPUT=keyboard AUDIO_STUDY=muted pnpm test:cliff",
     "test:inspector": "pnpm --filter @living-islands/game exec node browser/inspector.mjs",
     "test:encounter": "ENCOUNTER=1 ROUTE_INPUT=keyboard pnpm test:cliff",
     "test:water": "pnpm --filter @living-islands/game exec node browser/grove.mjs --water",

@@ -1,5 +1,6 @@
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import model from "../../assets/explorer.glb?url";
+import { trailSound } from "../audio/trail";
 import base from "../fixtures/first-light.openui?raw";
 import dense from "../fixtures/first-light-dense.openui?raw";
 import { physicsReady, startCourse } from "../play/course";
@@ -112,6 +113,7 @@ async function start(active: ActiveFixture<FirstLight>) {
     panel,
     explorer,
     visitor,
+    trailSound(layout, panel.profile),
   );
   message.textContent = layout.blocked ? "Blocked crossing" : "First Light";
   pause.hidden = false;
@@ -121,6 +123,13 @@ async function start(active: ActiveFixture<FirstLight>) {
     dispose = undefined;
   };
 }
+function leavePage(event: PageTransitionEvent) {
+  if (!event.persisted) {
+    retired = true;
+    dispose?.();
+  }
+}
+window.addEventListener("pagehide", leavePage);
 function launch(active: ActiveFixture<FirstLight>) {
   start(active).catch((error) => fail(String(error)));
 }
@@ -136,6 +145,7 @@ else {
 }
 if (import.meta.hot)
   import.meta.hot.dispose(() => {
+    window.removeEventListener("pagehide", leavePage);
     tools?.dispose();
     retired = true;
     dispose?.();

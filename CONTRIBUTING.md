@@ -168,7 +168,7 @@ Run `LOCAL_CHROME=1 pnpm test:water` for the six camera pairs, a close view thro
 
 Walk past the falls and approach the outlook. Keep moving or turn away. Visiting twice during the same walk should result in a single pass. Reload the cliff fixture for a fresh walk. The journal is optional. The fixture does not write an adventure save.
 
-Run `LOCAL_CHROME=1 pnpm test:encounter` for an uninterrupted recording, screenshots and cue samples in `.workspace/l15/`. The second walk uses Low and includes a discovery, opening the journal and turning away. The browser uses real key events. The call event marks the timing for the separate audio mix. See the [asset notes](apps/game/assets/README.md#distant-visitor-credit) for production details.
+Run `LOCAL_CHROME=1 pnpm test:encounter` for an uninterrupted recording, screenshots and cue samples in `.workspace/l15/`. The second walk uses Low and includes a discovery, opening the journal and turning away. The browser uses real key events. The call event triggers the local sound mix and caption. See the [asset notes](apps/game/assets/README.md#distant-visitor-credit) for production details.
 
 ### Read the First Light field journal
 
@@ -195,3 +195,11 @@ The inspector shows the active seed, content revision and activation number. **A
 The readout samples the current session about six times per second. It shows the last completed render, frame intervals over up to 120 active frames, dropped simulation ticks and time from starting a walk to the first frame callback. Use the dedicated performance runs for qualification.
 
 Run `LOCAL_CHROME=1 pnpm test:inspector` with installed Chrome. Find the video, screenshots and revision assertions in `.workspace/l17/`. Opening the regular route without `inspect` or `trace` leaves both tools off.
+
+### Listen to First Light
+
+Open `/cliff.html?seed=42` on the local development server. Movement on a controller, a button, a key or a pointer action starts the mix. If browser policy blocks controller activation, tap the scene or press a key. Directional captions work even with audio unavailable. Use **Pause & controls** to change Ambience, Effects, Mute and Directional captions for this walk. Restore defaults returns to 75% ambience and 85% effects.
+
+Walk past the flower patch, cross the bridge, approach the falls and reach the outlook. Turn during the distant call. Each caption follows the camera. Pause or open the journal to silence the mix. Resume during a cue to see the remaining caption without replaying the sound.
+
+Use `LOCAL_CHROME=1 pnpm test:audio` and `LOCAL_CHROME=1 pnpm test:muted` after browser setup. Both set ambience to 85% and effects to 100%. Inspect `.workspace/l16/audible/` and `.workspace/l16/muted/`. Each contains the canvas recording with its synchronized post-master track in `mix.webm`, the complete silent browser recording with overlays in `walk.webm`, and `walk.json` with sound levels and five pause, dispose and reload checks. No microphone input is used. See the [source ledger](apps/game/assets/README.md#first-light-sound-sources).
