@@ -108,6 +108,16 @@ export async function verifySound({
     /^A deep call rises from below the cliff\. · (left|right|ahead|behind)$/,
   );
   assert.ok(cue.passage.elapsed >= 54);
+  if (muted) {
+    assert.equal(cue.reduced, true);
+    const caption = await page.locator(".trail-caption").evaluate((el) => ({
+      font: parseFloat(getComputedStyle(el).fontSize),
+      fits:
+        el.scrollWidth <= el.clientWidth &&
+        el.getBoundingClientRect().bottom < window.innerHeight,
+    }));
+    assert.ok(caption.font >= 24 && caption.fits, JSON.stringify(caption));
+  }
   await shot("call");
   assert.ok(
     await page.evaluate(() => {

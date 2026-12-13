@@ -45,7 +45,7 @@ try {
   const viewport = { width: 1280, height: 720 };
   const page = await browser.newPage({
     viewport,
-    reducedMotion: "no-preference",
+    reducedMotion: muted ? "reduce" : "no-preference",
     recordVideo: { dir, size: viewport },
   });
   const errors = [];
@@ -121,6 +121,7 @@ try {
     }).trim();
   const startMix = audio ? await monitor(page, dir) : null;
   await page.goto(url);
+  if (muted) await page.addStyleTag({ content: "html,body{font-size:150%}" });
   await canvas.waitFor({ timeout: 20000 });
   await page.waitForTimeout(500);
   const renderer = await canvas.evaluate((node) => {
