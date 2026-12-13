@@ -216,6 +216,15 @@ test("Lumi settles beside the explorer at the outlook and follows them away", ()
   const still = h.move(vista, 120);
   assert.equal(still.travelled, resting.travelled);
   assert.equal(still.clip, "Wait");
+  const sidestep = {
+    x: vista.x + Math.sign(still.x - vista.x) * 0.42,
+    z: vista.z,
+  };
+  const shifted = h.move(sidestep, 150);
+  assert.ok(
+    Math.abs(shifted.x - sidestep.x) > 1 && distance(shifted, sidestep) < 1.5,
+  );
+  assert.equal(shifted.clip, "Wait");
   const back = { x: 10, z: -31 };
   assert.ok(distance(h.move(back, 150), back) < 1.5);
 });

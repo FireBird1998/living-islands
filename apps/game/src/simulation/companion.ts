@@ -131,7 +131,7 @@ export function createCompanion(layout: CliffLayout) {
         safe(beside.x, beside.z);
       let next: Point | undefined;
       if (settling) {
-        if (distance(point, beside) > 0.1) next = plan(point, beside);
+        if (distance(point, beside) > 0.1) next = plan(point, beside, 0.02);
         state = next ? "rejoin" : "wait";
       } else if (!still && !(curious && examined))
         next = plan(point, curious ? visit : goal);
