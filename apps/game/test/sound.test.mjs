@@ -131,3 +131,21 @@ test("slow stick travel cannot turn pin adjustments into extra footsteps", async
     }
   }
 });
+
+test("the first short step sounds once whether the boot lands before or after stopping", async () => {
+  for (const moving of [5, 6, 7]) {
+    const actor = await loadActor();
+    try {
+      let strikes = 0;
+      for (let i = 0; i < moving + 20; i++) {
+        const d = i < moving ? 0.06 : 0;
+        actor.root.position.z -= d;
+        actor.animate(d, true);
+        if (actor.contact) strikes++;
+      }
+      assert.equal(strikes, 1, "moving frames " + moving);
+    } finally {
+      actor.dispose();
+    }
+  }
+});

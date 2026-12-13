@@ -18,6 +18,7 @@ export function createExplorer({ scene, animations }: GLTF) {
     action.setEffectiveWeight(Number(clip.name === "Idle")).play();
   }
   let contact: ReturnType<(typeof feet)[number]["apply"]>;
+  let firstStrike = true;
   let stride = 0,
     pace = 0;
   let gait = 0,
@@ -59,7 +60,10 @@ export function createExplorer({ scene, animations }: GLTF) {
     const run = MathUtils.smoothstep(speed, 4, 6);
     // Share stride phase across gaits. Advance by travelled metres so
     // leaning against a wall never plays a full-speed treadmill cycle.
-    if (reset || !ground) stride = pace = 0;
+    if (reset || !ground) {
+      stride = pace = 0;
+      firstStrike = true;
+    }
     if (ground && moving) {
       const advance = distance / MathUtils.lerp(1.44, 1.84, run);
       gait = (gait + advance) % 1;
@@ -124,7 +128,12 @@ export function createExplorer({ scene, animations }: GLTF) {
       const plant = foot.apply(grounded, reset, dt, moving);
       // A full stride has two contacts. Filter tiny re-anchors during
       // slow stick movement, but allow a short step to settle at rest.
-      if (plant && (stride >= 0.33 || (!moving && pace > 1 && stride >= 0.1))) {
+      if (
+        plant &&
+        (stride >= 0.33 ||
+          ((firstStrike || !moving) && pace > 1 && stride >= 0.1))
+      ) {
+        firstStrike = false;
         contact = plant;
         stride = 0;
       }
