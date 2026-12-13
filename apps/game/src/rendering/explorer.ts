@@ -17,6 +17,8 @@ export function createExplorer({ scene, animations }: GLTF) {
   for (const { clip, action } of clips) {
     action.setEffectiveWeight(Number(clip.name === "Idle")).play();
   }
+  let contact: ReturnType<(typeof feet)[number]["apply"]>;
+  let lastSide: string | undefined;
   let gait = 0,
     ground = true,
     lastY = 0,
@@ -111,11 +113,24 @@ export function createExplorer({ scene, animations }: GLTF) {
     turn = Math.max(turn - dt, 0);
     for (const foot of feet) foot.restore();
     mixer.update(0);
-    for (const foot of feet) foot.apply(grounded, reset, dt);
+    contact = undefined;
+    if (reset || !grounded) lastSide = undefined;
+    // The same planted boot may re-anchor during a pivot. Only the
+    // opposite foot can begin the next stride.
+    for (const foot of feet) {
+      const plant = foot.apply(grounded, reset, dt);
+      if (plant && moving && !reset && !contact && plant.side !== lastSide) {
+        contact = plant;
+        lastSide = plant.side;
+      }
+    }
   }
   return {
     root,
     animate,
+    get contact() {
+      return contact;
+    },
     get clip() {
       return active;
     },

@@ -1,5 +1,6 @@
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import model from "../../assets/explorer.glb?url";
+import { trailSound } from "../audio/trail";
 import base from "../fixtures/first-light.openui?raw";
 import dense from "../fixtures/first-light-dense.openui?raw";
 import { physicsReady, startCourse } from "../play/course";
@@ -85,14 +86,16 @@ async function start() {
     "aria-label",
     "First Light cliff, mill and crossing",
   );
+  const panel = settings();
   const leave = startCourse(
     view,
     scene,
     pause,
     layout,
-    settings(),
+    panel,
     explorer,
     visitor,
+    trailSound(layout, panel.profile),
   );
   message.textContent = layout.blocked ? "Blocked crossing" : "First Light";
   pause.hidden = false;
@@ -102,9 +105,17 @@ async function start() {
     dispose = undefined;
   };
 }
+function leavePage(event: PageTransitionEvent) {
+  if (!event.persisted) {
+    retired = true;
+    dispose?.();
+  }
+}
+window.addEventListener("pagehide", leavePage);
 start().catch((error) => fail(String(error)));
 if (import.meta.hot)
   import.meta.hot.dispose(() => {
+    window.removeEventListener("pagehide", leavePage);
     retired = true;
     dispose?.();
   });

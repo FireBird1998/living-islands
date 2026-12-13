@@ -20,6 +20,8 @@ dialog button:hover{background:#396260;color:white}
 .options,.bindings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:7px}
 .bindings{margin-top:1rem;border-top:1px solid #3f6360;padding-top:1rem}
 .bindings div{display:grid;gap:5px}
+.trail-caption{position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%);pointer-events:none;color:#fffbea;background:#102c31ed;padding:.65em 1.2em;border-radius:1.2em;text-align:center;line-height:1.45;font-weight:550;width:max-content;max-width:80vw}
+.trail-caption:empty{display:none}
 </style>
 <script type="module" src="/src/workbench/cliff.ts"></script></head>
 <body><main></main><nav><output>Loading…</output><button type="button" hidden>Pause &amp; controls</button><a href="/workbench.html">Workbench</a></nav></body></html>

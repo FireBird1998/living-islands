@@ -18,6 +18,10 @@ export function newProfile() {
     sensitivity: 1,
     reduced: false,
     fov: 48,
+    muted: false,
+    captions: true,
+    ambient: 75,
+    effects: 85,
     autoRun: false,
   };
 }

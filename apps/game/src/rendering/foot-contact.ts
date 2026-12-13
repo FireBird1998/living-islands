@@ -53,6 +53,7 @@ export function footContact(root: Group, side: "L" | "R") {
         release = 0;
       }
       if (!grounded) return;
+      let landed = false;
       boot.getWorldPosition(goal);
       const floor = root.position.y + 0.082;
       if (goal.y > floor + 0.026 && !release) {
@@ -81,6 +82,7 @@ export function footContact(root: Group, side: "L" | "R") {
           if (goal.y > floor + 0.026) return;
           pin.copy(goal);
           pin.y = floor;
+          landed = true;
           planted = true;
         }
         goal.copy(pin);
@@ -105,6 +107,12 @@ export function footContact(root: Group, side: "L" | "R") {
         .multiply(sole);
       boot.updateWorldMatrix(true, true);
       adjusted = true;
+      if (landed)
+        return {
+          x: pin.x,
+          z: pin.z,
+          side: side === "L" ? ("left" as const) : ("right" as const),
+        };
     },
   };
 }

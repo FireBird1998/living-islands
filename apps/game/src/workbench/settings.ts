@@ -121,6 +121,36 @@ export function settings(): ControlPanel {
       cancel();
     },
   );
+  const sound = document.createElement("div");
+  sound.className = "bindings";
+  sound.setAttribute("role", "group");
+  sound.setAttribute("aria-label", "Sound and captions");
+  bindings.after(sound);
+  for (const [id, label] of [
+    ["muted", "Mute"],
+    ["captions", "Directional captions"],
+  ] as const) {
+    add(
+      sound,
+      () => `${label} · ${profile[id] ? "On" : "Off"}`,
+      () => {
+        profile[id] = !profile[id];
+      },
+    );
+  }
+  for (const [id, label] of [
+    ["ambient", "Ambience"],
+    ["effects", "Effects"],
+  ] as const) {
+    const levels = [0, 25, 50, 75, 85, 100];
+    add(
+      sound,
+      () => `${label} · ${profile[id]}%`,
+      () => {
+        profile[id] = levels[(levels.indexOf(profile[id]) + 1) % levels.length];
+      },
+    );
+  }
   panel.addEventListener("cancel", (e) => e.preventDefault());
   panel.addEventListener("pointerdown", () => {
     if (capture) cancel();
