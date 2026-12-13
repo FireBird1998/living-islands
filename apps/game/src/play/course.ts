@@ -10,6 +10,19 @@ import { bindControls } from "./controls";
 import type { ControlPanel } from "./profile";
 
 export { physicsReady };
+export interface Walker {
+  root: ReturnType<typeof makeWalker>["root"];
+  animate(
+    distance: number,
+    grounded: boolean,
+    dt: number,
+    reduced: boolean,
+    angle: number,
+    reset: boolean,
+  ): void;
+  readonly clip?: string;
+  dispose(): void;
+}
 
 export function startCourse(
   view: NonNullable<ReturnType<typeof mountViewport>>,
@@ -17,11 +30,12 @@ export function startCourse(
   pause: HTMLButtonElement,
   cliff?: CliffLayout,
   panel?: ControlPanel,
+  walker: Walker = makeWalker(),
 ) {
   const { canvas, scene, camera, cameraMount } = view;
   const session = new FixedSession(crypto.randomUUID(), scenario);
   const motion = createMotion(scenario, cliff?.solids);
-  const walker = makeWalker(!!cliff);
+
   if (cliff) {
     camera.fov = 48;
     camera.updateProjectionMatrix();
@@ -83,7 +97,14 @@ export function startCourse(
     walker.root.rotation.y +=
       Math.atan2(Math.sin(angle), Math.cos(angle)) *
       (reset || !cliff ? 1 : 1 - Math.exp(-24 * dt));
-    walker.animate(reset ? 0 : distance, p.grounded, dt, reduced);
+    walker.animate(
+      reset ? 0 : distance,
+      p.grounded,
+      dt,
+      reduced,
+      Math.atan2(Math.sin(angle), Math.cos(angle)),
+      reset,
+    );
     cameraMount.position.copy(pos);
     cameraMount.rotation.y = motion.yaw;
     for (const mesh of hidden) mesh.visible = true;
@@ -127,6 +148,13 @@ export function startCourse(
   }
   let droppedTicks = 0;
   draw(1, current);
+  // Submit skinned materials and shadows before starting the simulation clock.
+  if (cliff) {
+    const start = performance.now();
+    view.drawInitialFrame();
+    if (capture)
+      canvas.dataset.initialDrawMs = String(performance.now() - start);
+  }
   view.setFrame((now) => {
     controls.poll();
     const { alpha, dropped } = session.frame(now, step);
@@ -140,6 +168,7 @@ export function startCourse(
         yaw: motion.yaw,
         ...(cliff
           ? {
+              clip: walker.clip,
               reach,
               hidden: hidden.size,
               eyeHeight: camera.position.y + walker.root.position.y,

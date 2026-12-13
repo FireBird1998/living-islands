@@ -42,6 +42,7 @@ try {
   const read = () =>
     canvas.evaluate((canvas) => JSON.parse(canvas.dataset.pose));
   const shot = (name) => page.screenshot({ path: `${dir}/${name}.png` });
+  const seen = new Set();
   const trace = [],
     sampled = [];
   let recording = true;
@@ -57,7 +58,10 @@ try {
     const start = (await read()).tick;
     while (Date.now() < stop) {
       pose = await read();
-      if (recording) sampled.push(pose);
+      if (recording) {
+        sampled.push(pose);
+        seen.add(pose.clip);
+      }
       assert.equal(pose.returns, 0);
       const dx = x - pose.x,
         dz = z - pose.z;
@@ -92,9 +96,11 @@ try {
     /id="build">([a-f0-9]{12})</,
   )?.[1];
   assert.ok(build);
-  const commit = execFileSync("git", ["rev-parse", "HEAD"], {
-    encoding: "utf8",
-  }).trim();
+  const commit =
+    process.env.LI_GAME_REVISION ??
+    execFileSync("git", ["rev-parse", "HEAD"], {
+      encoding: "utf8",
+    }).trim();
   await page.goto(url);
   await canvas.waitFor({ timeout: 20000 });
   await page.waitForTimeout(500);
@@ -103,6 +109,10 @@ try {
     const ext = gl.getExtension("WEBGL_debug_renderer_info");
     return ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : "undisclosed";
   });
+  const initialDrawMs = Number(
+    await canvas.getAttribute("data-initial-draw-ms"),
+  );
+  assert.ok(Number.isFinite(initialDrawMs));
   await shot("ridge");
   const route = layout.trail.slice(1);
   const stops = new Map([
@@ -129,6 +139,9 @@ try {
     assert.ok(sampled.some((p) => p.reach < 5.5 || p.hidden > 0));
     recording = false;
     checks = await challenge();
+    for (const pose of Object.values(checks)) seen.add(pose.clip);
+    for (const name of ["Idle", "Turn", "Walk", "Run", "Jump", "Fall", "Land"])
+      assert.ok(seen.has(name), `Missing ${name} in ${[...seen]}`);
   } else {
     for (const [x, z] of route.slice().reverse()) await walk(x, z);
     await shot("return");
@@ -146,6 +159,8 @@ try {
     JSON.stringify(
       {
         commit,
+        initialDrawMs,
+        clips: [...seen],
         modeInput: mode ?? "walk",
         checks,
         minimumReach: Math.min(...sampled.map((p) => p.reach)),

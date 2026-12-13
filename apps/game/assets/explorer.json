@@ -1,0 +1,25 @@
+{
+  "id": "explorer",
+  "revision": 1,
+  "file": "explorer.glb",
+  "sources": {
+    "export_explorer.py": "fe6a7d0324b94ce9ef8a5719d87888f5f5260a2d43dd9151d2ed0a9881105154",
+    "character.py": "b2cc50b25914d5130924d99cd2875cfaf71b198eb3b74272f6ac731bfac33fa9"
+  },
+  "credit": "Living Islands contributors (original Codex-assisted Blender design and animation)",
+  "clearance": "local-review-only",
+  "origin": "ground-centre",
+  "units": "metres",
+  "up": "Y",
+  "front": "+Z",
+  "materials": ["TrailPaint"],
+  "sockets": ["Pack", "Emblem"],
+  "clips": ["Idle", "Walk", "Run", "Turn", "Jump", "Fall", "Land", "Look"],
+  "bounds": [[-0.394, 0.0, -0.36693], [0.394, 1.45987, 0.177]],
+  "triangles": 14332,
+  "dependencies": [],
+  "lod": "near",
+  "collision": "simulation",
+  "bytes": 1718060,
+  "sha256": "48fcfc98d862f509abb24927a1612674d410d6522da2324cadfe0f729c0c50f1"
+}
