@@ -194,3 +194,47 @@ test("a pause inside a tick stops the current catch-up batch", () => {
   driver.resume();
   driver.frame(2000, assert.fail);
 });
+
+test("readers cannot rewrite revisions, fixture data or event history", () => {
+  const driver = new FixedSession("run", source);
+  assert.equal(driver.apply(intent).accepted, true);
+  assert.throws(() => {
+    driver.session.revision = 0;
+  }, TypeError);
+  assert.throws(() => {
+    driver.session.scenario.entities[0].position[0] = 3;
+  }, TypeError);
+  assert.throws(() => {
+    driver.events[0].target = "fake";
+  }, TypeError);
+  assert.equal(
+    driver.apply({ ...intent, requestId: "b" }).reason,
+    "stale-revision",
+  );
+  assert.equal(driver.events.length, 1);
+});
+
+test("immediate resume cannot restore the interrupted batch", () => {
+  const driver = new FixedSession("run", source);
+  driver.frame(0, assert.fail);
+  driver.frame(100, () => {
+    driver.pause();
+    driver.resume();
+  });
+  assert.equal(driver.tick, 1);
+  driver.frame(2000, assert.fail);
+});
+
+test("queued input preserves exactly the normalized fields it validated", () => {
+  const driver = new FixedSession("run", source);
+  let reads = 0;
+  const input = Object.create(press, {
+    value: { get: () => (++reads === 1 ? 1 : NaN) },
+  });
+  driver.frame(0, assert.fail);
+  assert.equal(driver.queue(input), true);
+  driver.frame(17, ({ inputs }) =>
+    assert.deepEqual(inputs, [{ ...press, tick: 1 }]),
+  );
+  assert.equal(reads, 1);
+});

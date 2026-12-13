@@ -28,6 +28,7 @@ export class FixedSession {
   #tick = 0;
   #lastTime: number | undefined;
   #fraction = 0;
+  #pauseCount = 0;
   #paused = false;
   #disposed = false;
   #pending = new Map<number, InputSample[]>();
@@ -35,7 +36,14 @@ export class FixedSession {
   #events = new Map<string, Inspection>();
 
   constructor(id: string, source: unknown) {
-    this.#session = createSession(id, source);
+    const session = createSession(id, source);
+    for (const entity of session.scenario.entities) {
+      Object.freeze(entity.position);
+      Object.freeze(entity);
+    }
+    Object.freeze(session.scenario.entities);
+    Object.freeze(session.scenario);
+    this.#session = Object.freeze(session);
   }
   get session() {
     return this.#session;
@@ -49,18 +57,18 @@ export class FixedSession {
 
   // The browser targets the next tick. Replays supply explicit tick numbers.
   queue(input: Omit<InputSample, "tick"> & { readonly tick?: number }) {
-    const tick = input.tick ?? this.#tick + 1;
+    const { tick = this.#tick + 1, source, action, phase, value } = input;
     if (
       this.#paused ||
       this.#disposed ||
       !Number.isSafeInteger(tick) ||
       tick <= this.#tick ||
-      !Number.isFinite(input.value) ||
-      Math.abs(input.value) > 1
+      !Number.isFinite(value) ||
+      Math.abs(value) > 1
     )
       return false;
     const batch = this.#pending.get(tick) ?? [];
-    batch.push({ ...input, tick });
+    batch.push({ tick, source, action, phase, value });
     this.#pending.set(tick, batch);
     return true;
   }
@@ -96,10 +104,10 @@ export class FixedSession {
         const whole = Math.floor(due + 1e-9);
         this.#fraction = Math.max(0, due - whole);
         dropped = Math.max(0, whole - maxSteps);
+        const batch = this.#pauseCount;
         while (
           steps < Math.min(whole, maxSteps) &&
-          !this.#paused &&
-          !this.#disposed
+          batch === this.#pauseCount
         ) {
           this.#tick++;
           steps++;
@@ -133,17 +141,21 @@ export class FixedSession {
       !scenario.entities.some((e) => e.id === target && e.kind === "landmark")
     )
       return reject("unknown-target");
-    this.#events.set(requestId, {
-      id: `${id}/${requestId}`,
-      tick: this.#tick,
-      actor,
-      target,
-    });
-    this.#session = { ...this.#session, revision: revision + 1 };
+    this.#events.set(
+      requestId,
+      Object.freeze({
+        id: `${id}/${requestId}`,
+        tick: this.#tick,
+        actor,
+        target,
+      }),
+    );
+    this.#session = Object.freeze({ ...this.#session, revision: revision + 1 });
     return { accepted: true, revision: revision + 1, affected: [target] };
   }
 
   pause() {
+    this.#pauseCount++;
     this.#paused = true;
     this.#pending.clear();
     this.#held.clear();
