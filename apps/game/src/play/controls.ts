@@ -85,14 +85,20 @@ export function bindControls(
   canvas.tabIndex = 0;
   canvas.focus({ preventScroll: true });
   button.addEventListener("click", () => pause(!paused), { signal });
+  let awaitRelease = false;
+  function suspend() {
+    // Background tabs can suspend frames before another gamepad poll.
+    awaitRelease = true;
+    pause(true);
+  }
   document.addEventListener(
     "visibilitychange",
     () => {
-      if (document.hidden) pause(true);
+      if (document.hidden) suspend();
     },
     { signal },
   );
-  window.addEventListener("blur", () => pause(true), { signal });
+  window.addEventListener("blur", suspend, { signal });
   window.addEventListener("keydown", keyboard, { signal });
   window.addEventListener("keyup", keyboard, { signal });
   canvas.addEventListener(
@@ -118,8 +124,7 @@ export function bindControls(
     },
     { signal },
   );
-  if (inactive()) pause(true);
-  let awaitRelease = false;
+  if (inactive()) suspend();
   function poll() {
     const device = readPad();
     const buttons = Array.from(device?.buttons ?? [], (b, i) =>

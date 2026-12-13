@@ -171,6 +171,16 @@ export async function createDriver(page, read, shot, pad) {
       assert.equal(await label(), "Jump · Pad 0");
       await steer([]);
       await page.waitForTimeout(120);
+      // No poll between focus loss and restoration.
+      await page.evaluate(() => {
+        window.dispatchEvent(new Event("blur"));
+        window.testPad.buttons[13].pressed = true;
+        window.dispatchEvent(new Event("focus"));
+      });
+      await page.waitForTimeout(140);
+      assert.equal(await label(), "Jump · Pad 0");
+      await steer([]);
+      await page.waitForTimeout(120);
       await tap("Space");
       await tap("New");
       await tap("Back");
