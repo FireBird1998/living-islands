@@ -95,7 +95,7 @@ export function decodeScenario(input: unknown): Scenario {
       Array.isArray(position) && position.length === 3
         ? [position[0], position[1], position[2]]
         : undefined;
-    if (!point || !point.every(Number.isFinite)) {
+    if (!point?.every(Number.isFinite)) {
       throw new TypeError(
         `${path}.position: expected three finite coordinates`,
       );
