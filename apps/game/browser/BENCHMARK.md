@@ -22,14 +22,14 @@ Measured on an Apple M3 Pro, Darwin 27.0.0, Chrome 158.0.8127.108, ANGLE Metal, 
 
 Each measured reset completed all 14 steps and dropped zero simulation ticks. Values are milliseconds. Update includes simulation. Heap is post-collection JavaScript heap in decimal MB.
 
-| Run | Median | p95 | p99 | Worst | Simulation p95 | Update p95 | Submit p95 | Heap MB |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| High 1 | 16.7 | 16.8 | 16.8 | 50.1 | 0.5 | 1.3 | 1.7 | 16.48 |
-| High 2 | 16.7 | 16.7 | 16.8 | 66.6 | 0.6 | 1.3 | 1.7 | 16.68 |
-| High 3 | 16.7 | 16.8 | 16.8 | 50.1 | 0.6 | 1.3 | 1.7 | 16.86 |
-| Low 1 | 16.7 | 16.7 | 16.8 | 33.4 | 0.6 | 1.4 | 1.2 | 16.15 |
-| Low 2 | 16.7 | 16.7 | 16.8 | 50.0 | 0.5 | 1.3 | 1.2 | 16.33 |
-| Low 3 | 16.7 | 16.8 | 16.8 | 66.7 | 0.6 | 1.4 | 1.2 | 16.48 |
+| Run    | Median |  p95 |  p99 | Worst | Simulation p95 | Update p95 | Submit p95 | Heap MB |
+| ------ | -----: | ---: | ---: | ----: | -------------: | ---------: | ---------: | ------: |
+| High 1 |   16.7 | 16.8 | 16.8 |  50.1 |            0.5 |        1.3 |        1.7 |   16.48 |
+| High 2 |   16.7 | 16.7 | 16.8 |  66.6 |            0.6 |        1.3 |        1.7 |   16.68 |
+| High 3 |   16.7 | 16.8 | 16.8 |  50.1 |            0.6 |        1.3 |        1.7 |   16.86 |
+| Low 1  |   16.7 | 16.7 | 16.8 |  33.4 |            0.6 |        1.4 |        1.2 |   16.15 |
+| Low 2  |   16.7 | 16.7 | 16.8 |  50.0 |            0.5 |        1.3 |        1.2 |   16.33 |
+| Low 3  |   16.7 | 16.8 | 16.8 |  66.7 |            0.6 |        1.4 |        1.2 |   16.48 |
 
 High opened at 145 draw calls and 717,455 triangles, inside the 200-call target. The Low rerun peaked at 77 calls and 325,692 triangles. At each finish High held 22 geometries, six textures and 18 programs. Low held 22, four and 12. Heap continued to grow slightly across measured resets. Run a longer retention test before setting a memory budget.
 
@@ -39,25 +39,25 @@ High opened at 145 draw calls and 717,455 triangles, inside the 200-call target.
 
 All 240 frames matched on call and triangle counts across both paths. The final 1080p image had zero differing RGB channels. The TSL gradient also matched pixel for pixel between actual WebGL 2 and WebGPU. These checks cover the final view and a single material respectively.
 
-| Run | Median | p95 | p99 | Worst | CPU median | CPU p95 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Direct 1 | 16.7 | 16.7 | 16.8 | 66.6 | 2.6 | 3.3 |
-| Fiber 1 | 16.7 | 16.8 | 16.8 | 50.0 | 2.6 | 3.3 |
-| Direct 2 | 16.7 | 16.7 | 16.8 | 64.2 | 2.5 | 3.2 |
-| Fiber 2 | 16.7 | 16.8 | 16.8 | 50.0 | 2.0 | 3.2 |
-| Direct 3 | 16.7 | 16.7 | 16.8 | 50.0 | 2.5 | 3.3 |
-| Fiber 3 | 16.7 | 16.7 | 16.8 | 66.6 | 2.7 | 3.4 |
+| Run      | Median |  p95 |  p99 | Worst | CPU median | CPU p95 |
+| -------- | -----: | ---: | ---: | ----: | ---------: | ------: |
+| Direct 1 |   16.7 | 16.7 | 16.8 |  66.6 |        2.6 |     3.3 |
+| Fiber 1  |   16.7 | 16.8 | 16.8 |  50.0 |        2.6 |     3.3 |
+| Direct 2 |   16.7 | 16.7 | 16.8 |  64.2 |        2.5 |     3.2 |
+| Fiber 2  |   16.7 | 16.8 | 16.8 |  50.0 |        2.0 |     3.2 |
+| Direct 3 |   16.7 | 16.7 | 16.8 |  50.0 |        2.5 |     3.3 |
+| Fiber 3  |   16.7 | 16.7 | 16.8 |  66.6 |        2.7 |     3.4 |
 
 ### Startup
 
 Each group below lists three runs in order, in milliseconds. Every cold load transferred 10,776,724 bytes including nine models, below the 20 MB budget even with this local server's encoding. Warm loads transferred zero bytes. First draw submission took 47.6–80.4 ms. Synchronous shader compile and link calls totalled 0.0–0.3 ms per load at browser timer precision. Deferred work can surface during drawing.
 
-| Network and cache | First paint | Navigation to movement | Keydown to submission |
-| --- | --- | --- | --- |
-| 100 Mbps, 40 ms cold | 116 / 112 / 112 | 1604 / 1378 / 1361 | 164.5 / 30.5 / 18.7 |
-| 100 Mbps, 40 ms warm | 44 / 28 / 28 | 244 / 212 / 246 | 30.9 / 14.6 / 11.4 |
-| 10 Mbps, 100 ms cold | 228 / 228 / 244 | 9528 / 9499 / 9476 | 16.9 / 4.4 / 6.7 |
-| 10 Mbps, 100 ms warm | 28 / 48 / 28 | 229 / 229 / 232 | 13.8 / 26.4 / 9.4 |
+| Network and cache    | First paint     | Navigation to movement | Keydown to submission |
+| -------------------- | --------------- | ---------------------- | --------------------- |
+| 100 Mbps, 40 ms cold | 116 / 112 / 112 | 1604 / 1378 / 1361     | 164.5 / 30.5 / 18.7   |
+| 100 Mbps, 40 ms warm | 44 / 28 / 28    | 244 / 212 / 246        | 30.9 / 14.6 / 11.4    |
+| 10 Mbps, 100 ms cold | 228 / 228 / 244 | 9528 / 9499 / 9476     | 16.9 / 4.4 / 6.7      |
+| 10 Mbps, 100 ms warm | 28 / 48 / 28    | 229 / 229 / 232        | 13.8 / 26.4 / 9.4     |
 
 The reference connection met the five-second target. A tenfold slower connection exceeded five seconds cold. Try compressed delivery and deferring distant models before expanding the visible world. A second M3 Pro on Darwin 27.2.0 with the same browser and instrumented build reached control in 1.36–1.59 seconds on the reference connection. It is a same-class cross-check.
 
